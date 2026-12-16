@@ -1,0 +1,54 @@
+name: 安装、校园网认证或连接问题
+description: 请提供脱敏的复现步骤，帮助确认在哪一步失联。
+title: "[连接问题] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开页面。请勿上传账号、密码、真实私人 Wi-Fi 名称、IP 地址、完整认证链接、用户目录或未脱敏的截图。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 使用环境
+      options:
+        - Windows
+        - macOS Apple 芯片
+        - macOS Intel
+        - Linux 桌面
+        - Linux 终端
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 操作系统与 WUT Link 版本
+      placeholder: 例如 Ubuntu 24.04，WUT Link 2.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: 问题出现在哪一步
+      options:
+        - 安装或启动
+        - 系统无法读取 Wi-Fi
+        - Wi-Fi 已连接，校园认证失效
+        - 备用网络切换
+        - 可以上网，但远程工具无法重连
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: symptoms
+    attributes:
+      label: 操作过程、预期行为和实际结果
+      description: 请注明是否开启自动恢复，是否只允许校园网，以及界面显示的网络类型和上网状态。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 隐私确认
+      options:
+        - label: 我已去除正文和附件中的个人信息及认证参数。
+          required: true

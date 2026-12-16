@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 386" width="1100" height="386" role="img" aria-labelledby="title desc">
+  <title id="title">工位被挤下线以后</title>
+  <desc id="desc">校外电脑与校内工位的远程连接中断。在工位本地运行的 WUT Link 尝试重新认证。如果认证失败，则按配置保留校园网或切换私人 Wi-Fi。</desc>
+  <defs>
+    <linearGradient id="sea" x2="1" y2="1"><stop stop-color="#092948"/><stop offset="1" stop-color="#104879"/></linearGradient>
+    <linearGradient id="sky" y2="1" x2="0"><stop stop-color="#e2f5ff"/><stop offset="1" stop-color="#79c8ff"/></linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle fill="#b6ddff" r="1" cx="1" cy="1" opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#8dcfee"/></marker>
+    <style>
+      text{font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#fff;font-size:22px}
+      .minor{fill:#bcd9ef;font-size:18px}
+      .caption{font-weight:650;font-size:23px}
+      .tiny{font:bold 14px Arial;letter-spacing:2px;fill:#a4dcff}
+      .edge{stroke-linecap:round;stroke-linejoin:round;stroke-width:4;fill:none;stroke:#bfe6ff}
+      .link{stroke-width:2;stroke:#8dcfee;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1100" height="386" rx="24" fill="url(#sea)"/>
+  <rect width="1100" height="386" rx="24" fill="url(#grid)"/>
+  <text class="tiny" x="40" y="42">REMOTE ACCESS   /   01</text>
+  <text class="tiny" x="1060" y="42" text-anchor="end">WHUT-WLAN</text>
+  <g transform="translate(128 147)" text-anchor="middle">
+    <rect class="edge" x="-53" y="-37" width="106" height="68" rx="7"/>
+    <path class="edge" d="M-68 35H68L59 42H-59Z"/>
+    <path d="M-22 -15l13 12-13 12m20 1h23" class="edge" style="stroke:#86d9ff"/>
+    <text y="91" class="caption">校外电脑</text>
+    <text class="minor" y="123">SSH / 远程桌面</text>
+  </g>
+  <path d="M211 145H379" stroke="#ffbc92" stroke-width="3" stroke-dasharray="6 6"/>
+  <circle cx="296" cy="145" r="18" fill="#fdc59a"/><path d="M290 139l12 12m0-12l-12 12" stroke="#643718" stroke-width="3" stroke-linecap="round"/>
+  <text x="296" y="109" text-anchor="middle" style="fill:#ffd6ac;font-size:19px">会话中断</text>
+  <g transform="translate(484 146)" text-anchor="middle">
+    <rect x="-91" y="-85" width="182" height="154" rx="25" fill="#226ba1" stroke="#67bdfa"/>
+    <rect x="-57" y="-56" width="114" height="76" rx="7" fill="url(#sky)"/>
+    <path class="edge" d="M0 21V36M-28 37H28"/>
+    <path d="M-31 -8L-3 -43V-8Z" fill="#1674c2"/><path d="M2 -44L29 -8H2Z" fill="white"/>
+    <path d="M-32 -4H31L20 3H-21Z" fill="#0a5286"/>
+    <text y="100" class="caption">校内工位 / 服务器</text>
+    <text y="132" class="minor">在这里运行 WUT Link</text>
+  </g>
+  <path class="link" d="M576 142H642V90H690"/>
+  <path class="link" d="M642 142V189H690"/>
+  <path class="link" d="M642 189V288H690"/>
+  <g transform="translate(705 58)">
+    <rect width="355" height="80" rx="15" fill="#144e61" stroke="#52c2b5"/>
+    <text x="20" y="33" style="fill:#98f9dd;font-weight:650">认证成功 · 留在内网</text>
+    <text class="minor" x="20" y="60">复查上网状态，再从远端重连</text>
+    <rect y="99" width="355" height="80" rx="15" fill="#133c64" stroke="#659ec8"/>
+    <text x="20" y="132" class="caption">超时 · 仅保留校园网</text>
+    <text class="minor" x="20" y="159">适合依赖校内地址的服务</text>
+    <rect y="198" width="355" height="80" rx="15" fill="#133c64" stroke="#659ec8"/>
+    <text x="20" y="231" class="caption">超时 · 改用备用外网</text>
+    <text class="minor" x="20" y="258">适合可以自行重连的远程工具</text>
+  </g>
+  <path d="M45 330Q190 300 350 330T610 330M45 347Q198 317 332 347T600 347" fill="none" stroke="#83c7f1" stroke-width="2" opacity=".28"/>
+</svg>
