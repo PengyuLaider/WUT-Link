@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "campusSsid": "WHUT-WLAN",
+  "autoLogin": true,
+  "loginWaitSeconds": 120,
+  "backupSsids": [],
+  "backupOrder": "list",
+  "backupGroup": "Backup",
+  "tryOtherSaved": false
+}

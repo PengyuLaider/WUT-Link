@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>WUT Link · 武理校园网助手</title>
+  <meta name="description" content="Windows 10 和 11 上的武汉理工大学校园网助手。自动登录 WHUT-WLAN，按自己的顺序切换备用 Wi-Fi。">
+  <meta property="og:title" content="WUT Link · 武理校园网助手">
+  <meta property="og:description" content="校园网自动认证、自定义备用 Wi-Fi 与只观察模式，适用于 Windows 10 和 11。">
+  <meta property="og:image" content="https://pengyulaider.github.io/WUT-Link/images/cover.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="images/wut-link.ico">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="tour.js"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="./"><img src="images/wut-link.ico" width="32" height="32" alt="">WUT Link</a>
+    <nav aria-label="页面导航">
+      <a href="#tour">界面导览</a>
+      <a href="#start">安装</a>
+      <a href="#faq">常见问题</a>
+      <a href="https://github.com/PengyuLaider/WUT-Link">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap" aria-label="下载">
+      <div class="poster">
+        <h1><img src="images/cover.png" width="2172" height="724" fetchpriority="high" alt="WUT Link · 武理校园网助手"></h1>
+        <div class="download">
+          <div>
+            <h2>自动登录校园网，断网时切换到你选的 Wi-Fi。</h2>
+            <p>适用于 Windows 10 和 11 · 预设武汉理工大学 WHUT-WLAN</p>
+          </div>
+          <div class="actions">
+            <a class="primary" href="https://github.com/PengyuLaider/WUT-Link/releases/download/v2.1.0/WUT-Link-2.1.0-Setup.zip"><span aria-hidden="true">↓</span> 下载安装包 <small>v2.1.0</small></a>
+            <a class="subtle" href="https://github.com/PengyuLaider/WUT-Link/releases/tag/v2.1.0">独立 MSI 与文件校验</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tour" class="tour wrap">
+      <div class="choices">
+        <h2>界面导览</h2>
+        <div class="screens" aria-label="选择要预览的功能">
+          <a href="images/overview.png" aria-current="true" data-screen>
+            <strong>连接概览</strong>
+            <span>校园内网、能否上网和工作状态分别显示。</span>
+          </a>
+          <a href="images/campus.png" data-screen>
+            <strong>校园网认证</strong>
+            <span>用自己的账号登录，认证等待时间可设为 30 至 300 秒。</span>
+          </a>
+          <a href="images/backup.png" data-screen>
+            <strong>我的备用 Wi-Fi</strong>
+            <span>添加宿舍路由器或手机热点，按自定顺序或信号强度连接。</span>
+          </a>
+          <a href="images/external.png" data-screen>
+            <strong>切换到外网</strong>
+            <span>私人 Wi-Fi 显示为外网。加入备用列表后也属于工作网络。</span>
+          </a>
+          <a href="images/settings.png" data-screen>
+            <strong>外观与自启</strong>
+            <span>支持浅色、深色和跟随系统。可开启登录自启或只观察模式。</span>
+          </a>
+        </div>
+      </div>
+      <figure>
+        <a id="full" href="images/overview.png" aria-label="查看当前截图原图">
+          <img id="preview" src="images/overview.png" width="944" height="680" alt="连接概览，WHUT-WLAN 显示为校园内网" loading="lazy">
+        </a>
+        <figcaption><span id="caption" aria-live="polite">连接概览 · 浅色</span><span>截图使用示例网络</span></figcaption>
+      </figure>
+    </section>
+
+    <div class="guide">
+      <section class="wrap" id="start">
+        <h2>在自己的电脑上使用</h2>
+        <ol>
+          <li><h3>安装桌面程序</h3><p>完整解压 ZIP，运行 <code>WUT-Link-Setup.exe</code>。个人电脑选择“仅为当前用户安装”。整机安装需要管理员授权。</p></li>
+          <li><h3>填写校园网账号</h3><p>先通过 Windows 连接 WHUT-WLAN。打开助手，在“校园网认证”填写本人账号和密码。每位使用者分别配置。</p></li>
+          <li><h3>选择备用 Wi-Fi</h3><p>用 Windows 保存私人 Wi-Fi，然后在助手中添加名称并排序。点击“保存并启动”，关闭窗口后监控仍会运行。</p></li>
+        </ol>
+      </section>
+    </div>
+
+    <section id="faq" class="wrap faq">
+      <h2>常见问题</h2>
+      <div>
+        <details open>
+          <summary>校园网认证超时会发生什么？</summary>
+          <p>连续三轮检测无法上网后，助手会查找武理门户并尝试认证。默认等候 120 秒，仍无法上网时尝试指定的备用网络。新用户的备用列表为空，你可以自行添加，也可以允许助手继续寻找其他已保存的网络。</p>
+        </details>
+        <details>
+          <summary>开会或跑模型时，怎样保留当前连接？</summary>
+          <p>在“设置”中取消“允许自动认证和切换网络”，再点击“保存并启动”。只观察模式会检测当前工作网络的连接情况，暂停自动认证和切换。</p>
+        </details>
+        <details>
+          <summary>分享安装包时会带上我的账号吗？</summary>
+          <p>直接转发下载的 ZIP 即可。账号和密码由 Windows 为当前用户加密保存在本机。导出的配置只包含网络规则，默认还会省略备用 Wi-Fi 名称。需要迁移这些名称时，可单独勾选。</p>
+        </details>
+        <details>
+          <summary>认证时需要验证码，或系统读不到 Wi-Fi，怎么办？</summary>
+          <p>自动认证需要 Microsoft Edge。武理门户可能使用 HTTP，请在可信的校园网络上启用此功能。遇到验证码，通过 Windows 的 Wi-Fi 通知手动操作。如果系统拒绝查询 Wi-Fi，检查位置服务和桌面应用的位置权限。</p>
+        </details>
+        <details>
+          <summary>如何升级、卸载或清除账号？</summary>
+          <p>升级时停止本次监控、关闭旧窗口，按原安装范围安装新版。卸载可从 Windows 的“已安装的应用”进入。想一并删除凭据和运行记录，请先使用应用内的“清除本机配置”。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>WUT Link · 个人维护的校园网工具</span>
+    <a href="https://github.com/PengyuLaider/WUT-Link/issues">反馈问题 ↗</a>
+    <a href="https://github.com/PengyuLaider/WUT-Link">查看源码 ↗</a>
+  </footer>
+</body>
+</html>

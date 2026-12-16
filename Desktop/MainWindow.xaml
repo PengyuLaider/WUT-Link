@@ -1,0 +1,126 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:wut="clr-namespace:WutLink;assembly=WutLink"
+ Title="WUT Link · 武理校园网助手" Width="960" Height="680" MinWidth="740" MinHeight="540"
+ WindowStartupLocation="CenterScreen" Background="Transparent" FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="14"
+ Foreground="{DynamicResource Ink}" UseLayoutRounding="True" SnapsToDevicePixels="True">
+ <Window.Resources>
+  <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+  <Style x:Key="MutedText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="FontSize" Value="13"/></Style>
+  <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,7"/></Style>
+  <Style x:Key="Glass" TargetType="Border"><Setter Property="Background" Value="{DynamicResource GlassBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource Rim}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="22"/><Setter Property="Padding" Value="20,17"/><Setter Property="Margin" Value="0,0,0,13"/></Style>
+  <Style TargetType="Button"><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="15,8"/><Setter Property="Margin" Value="0,0,8,0"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource Control}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Surface" CornerRadius="11" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".75"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".45"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter></Style>
+  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{DynamicResource Primary}"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="{DynamicResource Primary}"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style x:Key="Nav" TargetType="RadioButton"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="0,2"/><Setter Property="Template"><Setter.Value>
+   <ControlTemplate TargetType="RadioButton"><Border x:Name="NavPlate" Padding="12,10" CornerRadius="13" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"><StackPanel Orientation="Horizontal"><Path Width="19" Height="19" Stretch="Uniform" Data="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/><ContentPresenter Margin="12,0,0,0"/></StackPanel></Border>
+   <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NavPlate" Property="Background" Value="{DynamicResource Control}"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="NavPlate" Property="Background" Value="{DynamicResource Selected}"/><Setter TargetName="NavPlate" Property="BorderBrush" Value="{DynamicResource Rim}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger></ControlTemplate.Triggers></ControlTemplate>
+  </Setter.Value></Setter></Style>
+  <Style TargetType="TextBox"><Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="9,7"/><Setter Property="Background" Value="{DynamicResource Input}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="CaretBrush" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/></Style>
+  <Style TargetType="PasswordBox"><Setter Property="Padding" Value="9,7"/><Setter Property="Background" Value="{DynamicResource Input}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="CaretBrush" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/></Style>
+  <Style TargetType="CheckBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Margin" Value="0,5,0,5"/></Style>
+  <Style TargetType="RadioButton"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Margin" Value="0,3,17,3"/></Style>
+  <Style TargetType="ListBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource Input}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/></Style>
+ </Window.Resources>
+ <Grid x:Name="Surface">
+  <Border Background="{DynamicResource Landscape}"/>
+  <Viewbox Stretch="Fill" IsHitTestVisible="False"><Canvas Width="1000" Height="690" ClipToBounds="True">
+   <Ellipse Width="730" Height="630" Canvas.Left="500" Canvas.Top="-300" Fill="{DynamicResource Mist}"/>
+   <Path Data="M-80,570 C135,422 240,658 472,574 S740,400 1080,510 L1080,750 -80,750Z" Fill="{DynamicResource Bank}"/>
+   <Path Data="M-50,620 C200,497 296,697 552,585 S793,499 1060,539" Stroke="{DynamicResource Wave}" StrokeThickness="2"/>
+   <Path Data="M-45,645 C200,538 331,732 589,608 S831,520 1060,566" Stroke="{DynamicResource Wave}" StrokeThickness="1"/>
+  </Canvas></Viewbox>
+  <Grid Margin="19"><Grid.ColumnDefinitions><ColumnDefinition Width="192"/><ColumnDefinition Width="17"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <wut:GlassSurface Grid.Column="0" Style="{StaticResource Glass}" Padding="13,18" Margin="0" Background="{DynamicResource Rail}">
+    <DockPanel LastChildFill="True">
+     <StackPanel DockPanel.Dock="Top" Margin="8,5,0,24">
+      <StackPanel Orientation="Horizontal"><Border Width="43" Height="43" CornerRadius="13" Background="{DynamicResource Brand}"><Viewbox Margin="6"><Canvas Width="40" Height="37"><Path Fill="White" Data="M3,29 Q11,23 18,8 L17,28Z M19,27 24,3 Q28,15 26,26Z M28,26 30,10 Q34,17 36,24Z"/><Path Stroke="#FFFFC06C" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M4,32 Q12,36 21,32 T36,29"/></Canvas></Viewbox></Border>
+       <StackPanel VerticalAlignment="Center" Margin="9,0,0,0"><TextBlock FontFamily="Segoe UI" FontSize="21" FontWeight="SemiBold" Text="WUT Link"/><TextBlock Style="{StaticResource MutedText}" FontSize="11" Text="武理校园网助手"/></StackPanel></StackPanel>
+     </StackPanel>
+     <StackPanel DockPanel.Dock="Bottom">
+      <Border Height="1" Margin="3,12" Background="{DynamicResource Line}"/>
+      <RadioButton x:Name="NavSettings" Style="{StaticResource Nav}" GroupName="nav" Content="设置" Tag="M3,6 L21,6 M3,17 L21,17 M8,2 L8,10 M16,13 L16,21"/>
+     </StackPanel>
+     <StackPanel><RadioButton x:Name="NavOverview" Style="{StaticResource Nav}" GroupName="nav" Content="连接概览" Tag="M3,3 H10 V10 H3Z M14,3 H21 V10 H14Z M3,14 H10 V21 H3Z M14,14 H21 V21 H14Z"/>
+      <RadioButton x:Name="NavCampus" Style="{StaticResource Nav}" GroupName="nav" Content="校园网认证" Tag="M12,2 L21,6 V12 Q20,18 12,22 Q4,18 3,12 V6Z M8,11 L11,14 L16,9"/>
+      <RadioButton x:Name="NavBackup" Style="{StaticResource Nav}" GroupName="nav" Content="备用 Wi-Fi" Tag="M2,7 Q12,-1 22,7 M5,12 Q12,6 19,12 M8,16 Q12,12 16,16 M11,20 L13,20"/>
+     </StackPanel>
+    </DockPanel>
+   </wut:GlassSurface>
+   <Grid Grid.Column="2" Margin="4,1,2,1"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid Margin="4,4,2,17"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <StackPanel><TextBlock x:Name="PageTitle" FontWeight="Bold" FontSize="29" Text="连接概览"/><TextBlock x:Name="PageSub" Style="{StaticResource MutedText}" Margin="1,4,0,0"/></StackPanel>
+     <Button x:Name="ThemeQuick" Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0" Padding="12,6" AutomationProperties.Name="选择外观" Content="外观 · 系统"/></Grid>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,3,0">
+     <Grid>
+      <StackPanel x:Name="Overview">
+       <wut:GlassSurface Style="{StaticResource Glass}" Padding="0" Background="{DynamicResource Hero}">
+        <Grid MinHeight="176" ClipToBounds="True">
+         <Viewbox HorizontalAlignment="Right" VerticalAlignment="Center" Width="190" Height="144" Margin="0,0,2,0" IsHitTestVisible="False"><Canvas Width="210" Height="150" ClipToBounds="True">
+          <Ellipse Width="53" Height="53" Canvas.Left="120" Canvas.Top="13" Fill="{DynamicResource Sun}"/>
+          <Path Fill="{DynamicResource FarSail}" Data="M99,108 Q139,82 158,45 Q170,77 164,98Z"/>
+          <Path Fill="{DynamicResource BackSail}" Stroke="{DynamicResource SailRim}" StrokeThickness="1.4" Data="M69,108 Q114,70 131,10 Q140,60 128,99Z"/>
+          <Path Fill="{DynamicResource FrontSail}" Stroke="{DynamicResource SailRim}" StrokeThickness="1.6" Data="M37,110 Q82,80 108,30 Q106,75 93,102Z"/>
+          <Path Fill="{DynamicResource Hull}" Data="M36,114 Q105,102 177,97 L161,107 Q121,116 62,122Z"/>
+          <Path Stroke="{DynamicResource SeaLine}" StrokeThickness="2.4" Data="M12,129 Q52,120 85,128 T162,122 T214,120 M45,140 Q84,134 109,138 T182,131"/>
+         </Canvas></Viewbox>
+         <StackPanel VerticalAlignment="Center" Margin="22,18,179,18">
+          <TextBlock Style="{StaticResource MutedText}" Text="当前 Wi-Fi"/>
+          <TextBlock x:Name="CurrentSsid" FontFamily="Segoe UI, Microsoft YaHei UI" FontWeight="SemiBold" FontSize="30" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,4,0,10"/>
+          <Border HorizontalAlignment="Left" Background="{DynamicResource Badge}" BorderBrush="{DynamicResource Rim}" BorderThickness="1" Padding="9,4" CornerRadius="14"><StackPanel Orientation="Horizontal"><Ellipse x:Name="StatusDot" Width="8" Height="8" Margin="0,0,7,0"/><TextBlock x:Name="StatusTitle" FontSize="13" FontWeight="SemiBold"/></StackPanel></Border>
+         </StackPanel>
+        </Grid>
+       </wut:GlassSurface>
+       <Border Style="{StaticResource Glass}"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <StackPanel><TextBlock Style="{StaticResource MutedText}" Text="网络类型"/><TextBlock x:Name="NetworkType" FontWeight="SemiBold" FontSize="17" Margin="0,6,5,0"/></StackPanel>
+        <Border Grid.Column="1" Background="{DynamicResource Line}"/><StackPanel Grid.Column="2" Margin="15,0,0,0"><TextBlock Style="{StaticResource MutedText}" Text="互联网访问"/><TextBlock x:Name="InternetAccess" FontSize="17" FontWeight="SemiBold" Margin="0,6,5,0"/></StackPanel>
+        <Border Grid.Column="3" Background="{DynamicResource Line}"/><StackPanel Grid.Column="4" Margin="15,0,0,0"><TextBlock Style="{StaticResource MutedText}" Text="工作状态"/><TextBlock x:Name="WorkStatus" FontSize="17" FontWeight="SemiBold" Margin="0,6,0,0"/></StackPanel>
+       </Grid></Border>
+       <Border Style="{StaticResource Glass}"><StackPanel><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><TextBlock Style="{StaticResource MutedText}" Text="最近更新" Margin="0,0,6,0"/><TextBlock x:Name="LastCheck" Style="{StaticResource MutedText}" FontFamily="Segoe UI"/></StackPanel><TextBlock FontSize="16" FontWeight="SemiBold" Text="监控动态"/></DockPanel><TextBlock x:Name="StatusDetail" Style="{StaticResource MutedText}" Margin="0,7,0,13"/>
+        <WrapPanel><Button x:Name="GoCampus" Content="配置校园网"/><Button x:Name="StopMonitor" Content="停止本次监控"/></WrapPanel></StackPanel></Border>
+      </StackPanel>
+      <StackPanel x:Name="Campus" Visibility="Collapsed">
+       <Border Style="{StaticResource Glass}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="校园 Wi-Fi 名称"/><TextBox x:Name="CampusName" MaxLength="32" AutomationProperties.Name="校园 Wi-Fi 名称"/>
+        <CheckBox x:Name="AutoLogin" Content="在武理门户自动填写账号并点击登录" Margin="0,14,0,7"/>
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="13"/><ColumnDefinition/></Grid.ColumnDefinitions>
+         <StackPanel><TextBlock Style="{StaticResource Label}" Text="校园网账号"/><TextBox x:Name="Account" MaxLength="256" AutomationProperties.Name="校园网账号"/></StackPanel>
+         <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="密码"/><PasswordBox x:Name="Password" MaxLength="1024" AutomationProperties.Name="校园网密码"/></StackPanel></Grid>
+        <TextBlock x:Name="AccountHint" Style="{StaticResource MutedText}" Margin="0,10,0,0"/>
+        <TextBlock Style="{StaticResource MutedText}" Margin="0,5,0,0" Text="校园门户可能使用 HTTP，请在可信的校园 Wi-Fi 上启用自动认证。"/></StackPanel></Border>
+       <Border Style="{StaticResource Glass}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="认证等待时间"/>
+        <StackPanel Orientation="Horizontal"><TextBox x:Name="Wait" Width="70" MaxLength="3" AutomationProperties.Name="认证等待秒数"/><TextBlock Margin="8,0,0,0" Text="秒（30 至 300）"/></StackPanel>
+        <TextBlock Style="{StaticResource MutedText}" Margin="0,9,0,0" Text="超时后仍无法上网，助手会尝试备用 Wi-Fi。登录地址随当前连接获取。"/></StackPanel></Border>
+      </StackPanel>
+      <StackPanel x:Name="Backup" Visibility="Collapsed">
+       <Border Style="{StaticResource Glass}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="我的备用 Wi-Fi"/>
+        <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,10" Text="输入完整的 Wi-Fi 名称，或从 Windows 已保存的网络中选择。"/>
+        <DockPanel Margin="0,0,0,8"><Button DockPanel.Dock="Right" x:Name="AddNet" Content="添加" Margin="8,0,0,0"/><TextBox x:Name="NewNet" MaxLength="32" AutomationProperties.Name="新的备用 Wi-Fi 名称"/></DockPanel>
+        <ListBox x:Name="Networks" Height="100" AutomationProperties.Name="备用网络优先级"/>
+        <WrapPanel Margin="0,9,0,0"><Button x:Name="Up" Content="上移"/><Button x:Name="Down" Content="下移"/><Button x:Name="DeleteNet" Content="移除"/><Button x:Name="PickVisible" Content="选择附近已保存的网络…"/></WrapPanel>
+       </StackPanel></Border>
+       <Border Style="{StaticResource Glass}"><StackPanel><CheckBox x:Name="SignalFirst" Content="按信号强度选择，优先于列表顺序"/>
+        <CheckBox x:Name="OtherSaved" Content="列表用尽后，继续尝试附近其他已保存的网络"/>
+        <TextBlock Style="{StaticResource MutedText}" Margin="0,8,0,0" Text="同一路由器的 2.4 GHz 和 5 GHz 可分别添加。私人 Wi-Fi 密码由 Windows 管理。"/></StackPanel></Border>
+      </StackPanel>
+      <StackPanel x:Name="Settings" Visibility="Collapsed">
+       <Border Style="{StaticResource Glass}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="外观"/>
+        <WrapPanel><RadioButton x:Name="Light" GroupName="theme" Content="浅色"/><RadioButton x:Name="Dark" GroupName="theme" Content="深色"/><RadioButton x:Name="SystemTheme" GroupName="theme" Content="跟随系统"/></WrapPanel></StackPanel></Border>
+       <Border Style="{StaticResource Glass}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="后台运行"/>
+        <CheckBox x:Name="AtLogon" Content="登录 Windows 后自动启动监控"/>
+        <CheckBox x:Name="Recovery" Content="允许自动认证和切换网络"/>
+        <TextBlock Style="{StaticResource MutedText}" Margin="0,6,0,0" Text="取消自动认证和切换可进入只观察模式，适合训练模型或开会时查看连接。"/></StackPanel></Border>
+       <Border Style="{StaticResource Glass}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="配置与安装"/>
+        <CheckBox x:Name="ExportNetworks" Content="下次导出时包含我的备用 Wi-Fi 名称" Margin="0,0,0,9"/>
+        <WrapPanel><Button x:Name="Import" Content="导入配置…"/><Button x:Name="Export" Content="导出配置…"/><Button x:Name="Manage" Content="修复或卸载…"/><Button x:Name="Forget" Content="清除本机配置…"/></WrapPanel>
+        <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,9,0,0" Text="WUT Link 2.1.0 · 导出文件仅含网络规则，账号和密码留在本机。"/></StackPanel></Border>
+      </StackPanel>
+     </Grid>
+    </ScrollViewer>
+    <Border Grid.Row="2" CornerRadius="17" Background="{DynamicResource Bar}" BorderBrush="{DynamicResource Rim}" BorderThickness="1" Padding="13,9" Margin="0,7,2,0"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <TextBlock x:Name="Notice" Margin="0,0,10,0" FontSize="12.5" MaxHeight="59" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+     <Button x:Name="Apply" Grid.Column="1" Style="{StaticResource Primary}" Margin="0" Content="保存并启动" Padding="19,9"/>
+    </Grid></Border>
+   </Grid>
+  </Grid>
+ </Grid>
+</Window>

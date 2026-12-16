@@ -1,0 +1,27 @@
+# Build output
+*.msi
+*.exe
+*.dll
+*.zip
+*.cab
+*.pdb
+*.tmp
+__pycache__/
+/dist/
+/build/
+/SHA256SUMS.txt
+
+# Local profiles, monitor status and credentials
+wifi-settings.json
+connection.json
+status.json
+whut-credential.xml
+*.log
+*.log.*
+*.lock
+*.id
+.env
+.env.*
+*.pfx
+*.pem
+*.key
