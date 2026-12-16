@@ -1,0 +1,5 @@
+pyinstaller==6.16.0
+pillow==11.3.0
+pyobjc-framework-CoreWLAN==11.1
+pyobjc-framework-CoreLocation==11.1
+keyring==25.6.0

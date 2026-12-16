@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-param([Parameter(Mandatory)][string]$AuditDir,[string]$Version='2.1.0')
+param([Parameter(Mandatory)][string]$AuditDir,[string]$Version='2.2.0')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $bundle=Join-Path $root "WUT-Link-$Version-Setup.zip"

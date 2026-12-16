@@ -89,7 +89,7 @@
         <TextBlock Style="{StaticResource MutedText}" Margin="0,5,0,0" Text="校园门户可能使用 HTTP，请在可信的校园 Wi-Fi 上启用自动认证。"/></StackPanel></Border>
        <Border Style="{StaticResource Glass}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="认证等待时间"/>
         <StackPanel Orientation="Horizontal"><TextBox x:Name="Wait" Width="70" MaxLength="3" AutomationProperties.Name="认证等待秒数"/><TextBlock Margin="8,0,0,0" Text="秒（30 至 300）"/></StackPanel>
-        <TextBlock Style="{StaticResource MutedText}" Margin="0,9,0,0" Text="超时后仍无法上网，助手会尝试备用 Wi-Fi。登录地址随当前连接获取。"/></StackPanel></Border>
+        <TextBlock Style="{StaticResource MutedText}" Margin="0,9,0,0" Text="被挤下线后会尝试重新认证。仅限校内访问的工位请留空备用列表，并关闭其他已保存网络。"/></StackPanel></Border>
       </StackPanel>
       <StackPanel x:Name="Backup" Visibility="Collapsed">
        <Border Style="{StaticResource Glass}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="我的备用 Wi-Fi"/>
@@ -112,7 +112,7 @@
        <Border Style="{StaticResource Glass}"><StackPanel><TextBlock Style="{StaticResource Label}" Text="配置与安装"/>
         <CheckBox x:Name="ExportNetworks" Content="下次导出时包含我的备用 Wi-Fi 名称" Margin="0,0,0,9"/>
         <WrapPanel><Button x:Name="Import" Content="导入配置…"/><Button x:Name="Export" Content="导出配置…"/><Button x:Name="Manage" Content="修复或卸载…"/><Button x:Name="Forget" Content="清除本机配置…"/></WrapPanel>
-        <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,9,0,0" Text="WUT Link 2.1.0 · 导出文件仅含网络规则，账号和密码留在本机。"/></StackPanel></Border>
+        <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,9,0,0" Text="WUT Link 2.2.0 · 导出文件仅含网络规则，账号和密码留在本机。"/></StackPanel></Border>
       </StackPanel>
      </Grid>
     </ScrollViewer>

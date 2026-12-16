@@ -66,6 +66,9 @@ namespace FixtureWifi {
     function Start-Sleep([double]$Seconds) {
         $clock.Elapsed.TotalSeconds += $Seconds
         [FixtureWifi.WlanClient]::Now = $clock.Elapsed.TotalSeconds
+        foreach ($at in $scenario.EvictAt) {
+            if ($clock.Elapsed.TotalSeconds -eq $at) { [FixtureWifi.WlanClient]::Online = @() }
+        }
         if ($scenario.DropAt -gt 0 -and $clock.Elapsed.TotalSeconds -ge $scenario.DropAt) {
             [FixtureWifi.WlanClient]::Current = ''
             $scenario.DropAt = 0
@@ -77,7 +80,7 @@ namespace FixtureWifi {
     function Get-WifiSourceAddresses([guid]$AdapterId) {
         [pscustomobject]@{Address=[Net.IPAddress]::Loopback}
     }
-    function Find-WhutPortalUri { return [uri]'http://172.30.21.100/tpl/whut/login.html?acip=fixture&ip=fixture' }
+    function Find-WhutPortalUri { if ($clock.Elapsed.TotalSeconds -lt $scenario.RedirectAt) {return}; return [uri]'http://172.30.21.100/tpl/whut/login.html?acip=fixture&ip=fixture' }
     function Invoke-WhutPortalClick($portal, $credential, $check) {
         if (-not [string]::Equals([FixtureWifi.WlanClient]::Current,$networkSettings.campusSsid,[StringComparison]::Ordinal)) { [FixtureWifi.WlanClient]::OffCampusAttempts++; throw 'off-campus login attempt' }
         if (-not (& $check) -or $credential.UserName -cne 'offline-fixture' -or $credential.GetNetworkCredential().Password -cne 'x') { throw 'unexpected login attempt' }
@@ -104,8 +107,8 @@ namespace FixtureWifi {
         param($Name, $Initial, [string[]]$Available, [string[]]$Internet, [string[]]$Expected,
             $Final, [int]$Clicks, [bool]$Work, [switch]$LoginWorks, [switch]$OnlyListed, [string[]]$Reject=@(), [switch]$Signal,
             [int]$DropAt=0, [string]$Campus='Campus-Test', [string[]]$Backups=@('Preferred','Second'),
-            [int]$Duration=118, [string]$ExpectedState)
-        $scenario = @{LoginWorks=$LoginWorks.IsPresent; Duration=$Duration; DropAt=$DropAt}
+            [int]$Duration=118, [int[]]$EvictAt=@(), [int]$RedirectAt=0, [string]$ExpectedState)
+        $scenario = @{EvictAt=$EvictAt; RedirectAt=$RedirectAt; LoginWorks=$LoginWorks.IsPresent; Duration=$Duration; DropAt=$DropAt}
         $profile = @{version=1; campusSsid=$Campus; autoLogin=$true; loginWaitSeconds=30;
             backupSsids=$Backups; backupOrder='list'; tryOtherSaved=(-not $OnlyListed)}
         if ($Signal) { $profile.backupOrder = 'signal' }
@@ -151,6 +154,9 @@ namespace FixtureWifi {
     Check-Scenario 'backup link drops, recover through campus' 'Second' @('Preferred','Campus-Test') @('Second','Campus-Test') @('Campus-Test') 'Campus-Test' 0 $true -DropAt 15
     Check-Scenario 'cold start outside configured network coverage' '' @('Other') @('Other') @() '' 0 $false
     $whut=@{Campus='WHUT-WLAN';Backups=@('Home-5G','Home-2G')}
+    Check-Scenario 'remote workstation evicted, portal appears later' 'WHUT-WLAN' @('Home-5G') @('WHUT-WLAN','Home-5G') @() 'WHUT-WLAN' 1 $true @whut -EvictAt 15 -RedirectAt 48 -LoginWorks -ExpectedState 'Online'
+    Check-Scenario 'remote host remains on intranet without fallback' 'WHUT-WLAN' @('Other') @('WHUT-WLAN') @() 'WHUT-WLAN' 1 $true @whut -OnlyListed -EvictAt 15 -Duration 420 -ExpectedState 'NoInternet'
+    Check-Scenario 'second eviction has a cooldown' 'WHUT-WLAN' @() @('WHUT-WLAN') @() 'WHUT-WLAN' 1 $true @whut -EvictAt @(15,72) -LoginWorks -OnlyListed -Duration 174 -ExpectedState 'NoInternet'
     Check-Scenario 'WHUT awaiting login is intranet' 'WHUT-WLAN' @() @() @() 'WHUT-WLAN' 1 $true @whut -Duration 30 -ExpectedState 'WaitingForCampusLogin'
     Check-Scenario 'working Home 5 GHz is external' 'Home-5G' @() @('Home-5G') @() 'Home-5G' 0 $true @whut -ExpectedState 'Online'
     Check-Scenario 'Home 2.4 GHz without internet is external' 'Home-2G' @() @() @() 'Home-2G' 0 $true @whut -ExpectedState 'NoInternet'

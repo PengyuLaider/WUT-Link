@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 [assembly: AssemblyTitle("WUT Link 安装程序")]
 [assembly: AssemblyCompany("WUT Link Community")]
-[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 namespace WutLink
 {
     internal static class Setup

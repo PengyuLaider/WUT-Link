@@ -13,13 +13,13 @@ using WorkWifi;
 [assembly: AssemblyTitle("WUT Link · 武理校园网助手")]
 [assembly: AssemblyCompany("WUT Link Community")]
 [assembly: AssemblyProduct("WUT Link")]
-[assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyFileVersion("2.2.0.0")]
 namespace WutLink
 {
     internal static class Program
     {
-        public const string ProductCode="{344E3869-44AF-4082-9BDE-7AD80EDD759E}";
+        public const string ProductCode="{87963588-0473-4CBB-A557-CDF1B330A742}";
         [STAThread]
         private static int Main(string[] args)
         {

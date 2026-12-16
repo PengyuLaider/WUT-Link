@@ -25,3 +25,9 @@ whut-credential.xml
 *.pfx
 *.pem
 *.key
+*.tar.gz
+*.deb
+.DS_Store
+*.pyc
+*.spec
+wut-link.json

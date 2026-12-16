@@ -250,11 +250,12 @@ namespace WutLink
             if(ssid=="") ssid=currentSsid??"";
             string title=running?"正在检测":"监控未启动", explanation=running?"等待后台更新网络状态。":"配置校园网后，点击“保存并启动”。";
             switch(code) {
-                case "Online": title="已联网"; explanation="当前 Wi-Fi 可以访问互联网，将继续使用这个连接。"; break;
+                case "Online": title="已联网"; explanation="当前 Wi-Fi 可以上网。远程桌面或 SSH 是否可用，请在远程客户端确认。"; break;
                 case "CheckingInternet": title="正在检测连接"; explanation="正在通过当前 Wi-Fi 检测能否上网。"; break;
                 case "WaitingForCampusLogin":
                     title="等待校园网认证";
                     if(detail=="Submitted") explanation="已提交门户登录，正在确认能否上网。";
+                    else if(detail=="Cooldown") explanation="近期已尝试登录，请检查设备名额。两次尝试至少间隔 5 分钟。";
                     else if(detail=="ManualLogin" || detail=="NoCredential") explanation="可通过 Windows 的 Wi-Fi 通知登录，或在校园网认证中保存本机账号。";
                     else if(detail=="SignInUnavailable") explanation="本次自动提交未完成，认证等待超时后将按配置寻找备用网络。";
                     else explanation="正在等待当前连接返回武理认证页。"; break;

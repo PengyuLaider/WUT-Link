@@ -320,9 +320,9 @@ try {
     $linkLostAt = $null
     $failedProbes = 0
     $internetOnline = $null
-    $verifiedOnCurrentWifi = $false
     $campusLoginUntil = $null
     $campusAction = 'WaitingRedirect'
+    $nextSignInAt = 0
     $nextProbeAt = 0
     $nextRecoveryAt = 0
 
@@ -349,7 +349,6 @@ try {
                 if ($active.Id -ne $trackedId -or -not (Test-SameWifiSsid $active.Ssid $lastSsid) -or $null -ne $linkLostAt) {
                     $failedProbes = 0
                     $internetOnline = $null
-                    $verifiedOnCurrentWifi = $false
                     $campusLoginUntil = $null
                     $campusAction = 'WaitingRedirect'
                     $nextProbeAt = 0
@@ -372,7 +371,6 @@ try {
                     }
                     if ($internetOnline) {
                         $failedProbes = 0
-                        $verifiedOnCurrentWifi = $true
                         $campusLoginUntil = $null
                         $campusAction = 'WaitingRedirect'
                         $nextRecoveryAt = 0
@@ -387,15 +385,25 @@ try {
                 }
                 elseif ($failedProbes -ge $requiredProbeFailures) {
                     $isCampusWifi = Test-SameWifiSsid $active.Ssid $networkSettings.campusSsid
-                    if ($isCampusWifi -and -not $verifiedOnCurrentWifi -and $null -eq $campusLoginUntil) {
+                    # A device-limit eviction can keep the association alive for several
+                    # probes before the first redirect. Allow the full grace window.
+                    if ($isCampusWifi -and $null -eq $campusLoginUntil) {
                         $campusLoginUntil = $clock.Elapsed.TotalSeconds + $campusLoginGraceSeconds
                     }
-                    if ($isCampusWifi -and $probeDue -and $EnableFailover -and $campusAction -eq 'WaitingRedirect' -and
-                        ($null -eq $campusLoginUntil -or $clock.Elapsed.TotalSeconds -lt $campusLoginUntil)) {
-                        $campusAction = Start-WhutSignIn $active.Id
-                    }
-                    if ($isCampusWifi -and $campusAction -ne 'WaitingRedirect' -and $null -eq $campusLoginUntil) {
-                        $campusLoginUntil = $clock.Elapsed.TotalSeconds + $campusLoginGraceSeconds
+                    if ($isCampusWifi -and $probeDue -and $EnableFailover -and
+                        $campusAction -in @('WaitingRedirect','Cooldown')) {
+                        if ($clock.Elapsed.TotalSeconds -lt $nextSignInAt) {
+                            $campusAction = 'Cooldown'
+                        } else {
+                            if ($campusAction -eq 'Cooldown') {
+                                $campusLoginUntil = $clock.Elapsed.TotalSeconds + $campusLoginGraceSeconds
+                            }
+                            $campusAction = Start-WhutSignIn $active.Id
+                            if ($campusAction -in @('Submitted','SignInUnavailable')) {
+                                $nextSignInAt = $clock.Elapsed.TotalSeconds + 300
+                                $campusLoginUntil = $clock.Elapsed.TotalSeconds + $campusLoginGraceSeconds
+                            }
+                        }
                     }
                     if ($isCampusWifi -and $null -ne $campusLoginUntil -and $clock.Elapsed.TotalSeconds -lt $campusLoginUntil) {
                         Set-WifiStatus -State 'WaitingForCampusLogin' -Ssid $active.Ssid -InternetOnline $false `
@@ -459,7 +467,6 @@ try {
                     $linkLostAt = $null
                     $failedProbes = 0
                     $internetOnline = $null
-                    $verifiedOnCurrentWifi = $false
                     $campusLoginUntil = $null
                     $campusAction = 'WaitingRedirect'
                     $nextRecoveryAt = 0
