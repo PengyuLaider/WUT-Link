@@ -23,7 +23,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -39,6 +39,7 @@ jobs:
         run: |
           python -B portable/build_linux.py
           dpkg-deb --info dist/*.deb
+          mkdir -p build/deb
           dpkg-deb -x dist/*.deb build/deb
           /usr/bin/python3 -B build/deb/usr/lib/wut-link/wut_link.py --version
           tar -xzf dist/*.tar.gz -C build

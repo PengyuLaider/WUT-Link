@@ -102,7 +102,7 @@ class MacWifi:
 
     def available(self, device):
         remembered = run("/usr/sbin/networksetup", "-listpreferredwirelessnetworks", device)
-        saved = {x[1:] for x in remembered.splitlines()[1:] if x.startswith("\t")}
+        saved = {x[1:] if x.startswith("\t") else x.lstrip() for x in remembered.splitlines()[1:]}
         interface = self.interface()
         if str(interface.interfaceName()) != device:
             raise Unavailable("无线网卡已变更")

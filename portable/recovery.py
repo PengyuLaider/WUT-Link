@@ -132,9 +132,11 @@ class Monitor:
         targets = (CAMPUS,) + self.rules.backups
         if not name and self.source:
             targets = tuple(x for x in targets if x != self.source) + (self.source,)
-        saved = self.wifi.available(device)
         if name:
             self.tried.add(name)
+        if name == CAMPUS and not self.rules.backups:
+            return self.result(reason + "，保持校园网连接", False)
+        saved = self.wifi.available(device)
         for candidate in targets:
             if candidate in self.tried or candidate not in saved:
                 continue

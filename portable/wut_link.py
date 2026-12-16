@@ -262,6 +262,8 @@ def main():
             import CoreLocation, CoreWLAN
             from keyring.backends.macOS import Keyring
             assert CoreWLAN.CWWiFiClient and CoreLocation.CLLocationManager and Keyring
+            assert hasattr(CoreWLAN.CWInterface, "scanForNetworksWithName_error_")
+            assert hasattr(CoreLocation.CLLocationManager, "requestWhenInUseAuthorization")
         assert tkinter.TkVersion >= 8.6 and Rules.load(Rules().public()) == Rules()
         return
     if args.monitor or args.foreground:
