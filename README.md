@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/PengyuLaider/WUT-Link/releases/latest"><img alt="发行版本" src="https://img.shields.io/github/v/release/PengyuLaider/WUT-Link?label=Release&amp;color=1467a3&amp;style=flat-square"></a>
-  <a href="https://github.com/PengyuLaider/WUT-Link/actions/workflows/desktop.yml"><img alt="Linux 与 macOS 构建" src="https://github.com/PengyuLaider/WUT-Link/actions/workflows/desktop.yml/badge.svg"></a>
+  <a href="https://github.com/PengyuLaider/WUT-Link/actions/workflows/desktop.yml"><img alt="Linux 与 macOS 构建" src="https://github.com/PengyuLaider/WUT-Link/actions/workflows/desktop.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/PengyuLaider/WUT-Link/releases"><img alt="附件下载量" src="https://img.shields.io/github/downloads/PengyuLaider/WUT-Link/total?label=Downloads&amp;color=087f75&amp;style=flat-square"></a>
 </p>
 <p align="center">
@@ -157,6 +157,10 @@ Windows 检查位置服务和桌面应用权限，Mac 检查定位授权。Linux
 <a id="build"></a>
 ## 开发与验证
 
+**v2.2.0 验证记录**　[Linux 和两种 Mac 构建通过](https://github.com/PengyuLaider/WUT-Link/actions/runs/49715219809) · [Intel 发布包任务](https://github.com/PengyuLaider/WUT-Link/actions/runs/49716457749/job/153149262616)
+
+Windows 版覆盖 19 个模拟恢复场景，Linux 与 macOS 版各运行 17 个隔离测试，另有登录表单检查。已核对 6 个安装包的 SHA-256 和公开下载响应。尚未使用真实校园账号进行掉线、重新认证和远程重连测试。
+
 | 入口 | 内容 |
 | --- | --- |
 | [Windows 桌面](Desktop) · [网络监控](Watch-Wifi.ps1) | WPF、Windows Installer、无线查询、门户和恢复策略 |
@@ -182,8 +186,6 @@ Linux 与 macOS 的共用逻辑使用 Python 3.10 或更新版本。构建步骤
 ~~~sh
 python3 -B -m unittest discover -s tests -p 'test_*.py'
 ~~~
-
-这些测试使用模拟网络和表单。没有对真实校园账号进行挤下线、重新登录或远程重连测试。
 
 </details>
 
