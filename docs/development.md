@@ -10,7 +10,7 @@
 | [Desktop](../Desktop) | Windows 界面、网卡速率、后台控制、UU 进程检查及安装器 |
 | [Watch-Wifi.ps1](../Watch-Wifi.ps1) · [WlanClient.cs](../WlanClient.cs) | Windows 恢复策略与无线网卡查询 |
 | [Whut-Portal.ps1](../Whut-Portal.ps1) | 武理门户识别、登录与复查 |
-| [portable](../portable) | Mac、Linux 的网络适配、恢复策略、桌面与命令行 |
+| [portable](../portable) | Mac 与 Linux 的网络适配、恢复策略、流量显示、UU 检查、桌面与命令行 |
 | [tests](../tests) | 模拟网卡、虚拟时钟、门户表单、进程恢复与安装测试 |
 
 ## Windows
@@ -58,12 +58,14 @@ node tests/portal-form.js
 
 [平台构建命令](../portable/README.md#build) · [自动构建](https://github.com/PengyuLaider/WUT-Link/actions/workflows/desktop.yml) · [工作流文件](../.github/workflows/desktop.yml)
 
+工作流在 Ubuntu 虚拟显示器中运行 [界面测试](../tests/preview_portable.py)，直接加载 DEB 中的代码。UI 使用模拟配置和流量。无桌面模式使用标准库，桌面渲染另需 Tk 与 Pillow。macOS 应用打包后执行 `--self-test`，检查系统框架、钥匙串后端及流量依赖是否可加载。
+
 ## 验证范围
 
 | 版本 | 已检查 | 尚需现场验证 |
 | --- | --- | --- |
 | Windows 3.0.0 | 19 个恢复场景、表单拒绝条件、回环传输、五页离屏渲染、配置持久化、UU 重试限制、Windows 10 当前用户升级与网卡采样 | 真实校园账号掉线登录、跨网络远程重连、真实退出 UU 后重开、整机 UAC 安装 |
-| Mac 与 Linux 2.2.0 | [跨平台构建与测试](https://github.com/PengyuLaider/WUT-Link/actions/runs/49715219809) · [Intel 构建记录](https://github.com/PengyuLaider/WUT-Link/actions/runs/49716457749/job/153149262616) | 校园网现场认证、目标机授权与实际换网 |
+| Mac 与 Linux 3.0.0 | [三种环境的构建记录](https://github.com/PengyuLaider/WUT-Link/actions/runs/52448236961)，每种运行 30 项测试与模拟表单检查。Mac 校验临时签名与依赖，Linux 检查两种包、五页交互、深浅色与紧凑布局 | 校园网认证、网卡权限、实际换网和 UU 客户端重启，Mac 实机显示与授权 |
 
 请优先提交单独、可重复的改动。新增截图只用演示数据。修改恢复逻辑时补充正常联网、超时、重复失败与禁止换网场景。
 

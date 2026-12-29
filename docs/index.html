@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>WUT Link · 武理校园网助手</title>
-  <meta name="description" content="Windows 10 和 11 上的武汉理工大学校园网助手。自动登录 WHUT-WLAN，按自己的顺序切换备用 Wi-Fi。">
+  <meta name="description" content="支持 Windows、macOS 和 Linux 的武汉理工大学校园网助手。自动登录 WHUT-WLAN，按自己的顺序切换备用 Wi-Fi。">
   <meta property="og:title" content="WUT Link · 武理校园网助手">
-  <meta property="og:description" content="校园网自动认证、自定义备用 Wi-Fi 与只观察模式，适用于 Windows 10 和 11。">
+  <meta property="og:description" content="校园网自动认证、自定义备用 Wi-Fi 与只观察模式，适用于 Windows、macOS 和 Linux。">
   <meta property="og:image" content="https://pengyulaider.github.io/WUT-Link/images/cover.png">
   <meta property="og:type" content="website">
   <link rel="icon" href="images/wut-link.ico">
@@ -31,7 +31,7 @@
         <div class="download">
           <div>
             <h2>自动登录校园网，断网时切换到你选的 Wi-Fi。</h2>
-            <p>Windows 3.0.0 新增流量曲线、液态玻璃与 UU 远程自动恢复。</p>
+            <p>3.0.0 三端均提供流量曲线、玻璃界面和可选的 UU 远程恢复。</p>
           </div>
           <div class="actions">
             <a class="primary" href="https://github.com/PengyuLaider/WUT-Link/releases/download/v3.0.0/WUT-Link-3.0.0-Setup.zip"><span aria-hidden="true">↓</span> 下载 Windows 版 <small>v3.0.0</small></a>
@@ -83,9 +83,9 @@
       <section class="wrap" id="start">
         <h2>在自己的电脑上使用</h2>
         <ol>
-          <li><h3>安装桌面程序</h3><p>完整解压 ZIP，运行 <code>WUT-Link-Setup.exe</code>。个人电脑选择“仅为当前用户安装”。整机安装需要管理员授权。</p></li>
-          <li><h3>填写校园网账号</h3><p>先通过 Windows 连接 WHUT-WLAN。打开助手，在“校园网认证”填写本人账号和密码。每位使用者分别配置。</p></li>
-          <li><h3>选择备用 Wi-Fi</h3><p>用 Windows 保存私人 Wi-Fi，然后在助手中添加名称并排序。点击“保存并启动”，关闭窗口后监控仍会运行。</p></li>
+          <li><h3>安装桌面程序</h3><p>Windows 完整解压 ZIP，运行 <code>WUT-Link-Setup.exe</code>。个人电脑选择“仅为当前用户安装”。Mac 选择对应芯片的应用，Linux 选择 DEB 或通用包。</p></li>
+          <li><h3>填写校园网账号</h3><p>先通过系统连接 WHUT-WLAN。打开助手，在“校园网认证”填写本人账号和密码。每位使用者分别配置。</p></li>
+          <li><h3>选择备用 Wi-Fi</h3><p>用系统保存私人 Wi-Fi，然后在助手中添加名称并排序。点击“保存并启动”，关闭窗口后监控仍会运行。</p></li>
         </ol>
       </section>
     </div>
@@ -103,15 +103,15 @@
         </details>
         <details>
           <summary>分享安装包时会带上我的账号吗？</summary>
-          <p>直接转发下载的 ZIP 即可。账号和密码由 Windows 为当前用户加密保存在本机。导出的配置只包含网络规则，默认还会省略备用 Wi-Fi 名称。需要迁移这些名称时，可单独勾选。</p>
+          <p>直接转发对应平台的安装包。接收者在本机填写自己的校园网账号和密码。导出的配置只包含网络规则，默认还会省略备用 Wi-Fi 名称。需要迁移这些名称时，可单独勾选。</p>
         </details>
         <details>
           <summary>认证时需要验证码，或系统读不到 Wi-Fi，怎么办？</summary>
-          <p>自动认证需要 Microsoft Edge。武理门户可能使用 HTTP，请在可信的校园网络上启用此功能。遇到验证码，通过 Windows 的 Wi-Fi 通知手动操作。如果系统拒绝查询 Wi-Fi，检查位置服务和桌面应用的位置权限。</p>
+          <p>Windows 使用 Microsoft Edge，Mac 与 Linux 支持 Chrome、Edge 或 Chromium。武理门户可能使用 HTTP，请在可信的校园网络上启用此功能。遇到验证码，请手动完成登录。如果系统拒绝查询 Wi-Fi，检查位置服务和桌面应用的位置权限。</p>
         </details>
         <details>
           <summary>如何升级、卸载或清除账号？</summary>
-          <p>升级时停止本次监控、关闭旧窗口，按原安装范围安装新版。卸载可从 Windows 的“已安装的应用”进入。想一并删除凭据和运行记录，请先使用应用内的“清除本机配置”。</p>
+          <p>升级前停止监控、关闭旧窗口。Windows 按原安装范围更新。卸载可从 Windows 的“已安装的应用”进入。想一并删除凭据和运行记录，请先使用应用内的“清除本机配置”。</p>
         </details>
       </div>
     </section>
