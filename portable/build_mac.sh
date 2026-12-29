@@ -7,6 +7,7 @@ python -m PyInstaller --clean --noconfirm --windowed --onedir --name 'WUT Link' 
   --specpath build --workpath build/mac --distpath dist \
   --osx-bundle-identifier io.github.pengyulaider.wut-link \
   --icon "$PWD/docs/images/wut-link.ico" --copy-metadata keyring \
+  --hidden-import PIL._imagingtk --hidden-import AppKit --hidden-import psutil \
   --collect-submodules CoreLocation --collect-submodules CoreWLAN \
   --collect-submodules keyring.backends.macOS "$PWD/portable/wut_link.py"
 PLIST="$APP/Contents/Info.plist"

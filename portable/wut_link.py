@@ -10,6 +10,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import threading
+import remote_client
+from dataclasses import replace
 
 from recovery import CAMPUS, VERSION, Monitor, Rules
 from platforms_wifi import credentials, location_request, LinuxWifi, MacWifi, Unavailable
@@ -21,6 +24,9 @@ CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 ROOT = (HOME / "Library/Application Support/WUT Link") if MAC else CONFIG / "wut-link"
 PROFILE = ROOT / "wifi-settings.json"
 STATUS = ROOT / "status.json"
+APPEARANCE = ROOT / "appearance.json"
+REMOTE = ROOT / "uu-status.json"
+PAUSE = ROOT / "uu-pause.json"
 LABEL = "io.github.pengyulaider.wut-link"
 STARTUP = (HOME / "Library/LaunchAgents" / (LABEL + ".plist")) if MAC else CONFIG / "autostart/wut-link.desktop"
 
@@ -71,6 +77,91 @@ def save(rules, enabled=True):
     write_json(PROFILE, dict(rules.public(), enabled=enabled, revision=time.time_ns()))
 
 
+def preferences():
+    try:
+        options = read_json(APPEARANCE)
+        mode = options.get("theme")
+        return (mode if mode in ("dark", "light", "system") else "system",
+                min(100, max(0, int(options.get("glass", 55)))))
+    except (AttributeError, OSError, ValueError, TypeError):
+        return "system", 55
+
+
+def save_preferences(theme, glass):
+    write_json(APPEARANCE, {"theme": theme, "glass": glass})
+
+
+def pause_uu(pause):
+    write_json(PAUSE, {"until": time.time() + 3600 if pause else 0})
+
+
+def paused_until():
+    return float(read_json(PAUSE).get("until", 0))
+
+
+def watch_uu(stop):
+    policy = remote_client.ClientPolicy()
+    while not stop.is_set():
+        try:
+            state = read_json(PROFILE)
+            enabled = state.get("enabled") is True and state.get("keepUuRemote") is True
+            def allowed():
+                return (not stop.is_set() and enabled and read_json(PROFILE) == state
+                        and paused_until() <= time.time())
+            label = policy.tick(enabled, paused_until() > time.time(), allowed)
+            if enabled:
+                write_json(REMOTE, dict(state=label, attempts=policy.attempts, last=policy.last,
+                                        revision=state.get("revision"), updated=time.time()))
+        except (ValueError, OSError, AttributeError, TypeError):
+            pass
+        stop.wait(10)
+
+
+def live_status():
+    data = read_json(PROFILE)
+    row = read_json(STATUS)
+    if (not data.get("enabled") or not row or row.get("revision") != data.get("revision")
+            or not 0 <= time.time() - row.get("updated", 0) <= 75):
+        return {}
+    return row
+
+
+def remote_status():
+    data = read_json(PROFILE)
+    if not data.get("keepUuRemote"):
+        return {"state": "off"}
+    if not data.get("enabled"):
+        return {"state": "idle"}
+    if paused_until() > time.time():
+        return {"state": "paused"}
+    row = read_json(REMOTE)
+    if row.get("revision") != data.get("revision") or not 0 <= time.time() - row.get("updated", 0) <= 45:
+        return {"state": "unknown"}
+    return row
+
+
+def apply_profile(rules, user, password, startup):
+    if rules.uu and not remote_client.discover():
+        raise ValueError("未找到可识别的 UU 原生客户端。请检查安装，或关闭 UU 自启后保存。")
+    if user or password:
+        if not (user.strip() and password):
+            raise ValueError("账号和密码需要一起填写")
+        credentials("save", [user.strip(), password])
+    elif rules.recover and rules.login:
+        credentials()
+    autostart(startup)
+    save(rules)
+    subprocess.Popen(command(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def forget():
+    save(replace(current_rules(), uu=False), False)
+    credentials("delete")
+    PAUSE.unlink(missing_ok=True)
+    REMOTE.unlink(missing_ok=True)
+
+
 def monitor(ask=False, foreground=False):
     import fcntl
     ROOT.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -89,34 +180,45 @@ def monitor(ask=False, foreground=False):
             if not all(ephemeral):
                 raise ValueError("请填写完整的账号和密码")
         wifi = MacWifi() if MAC else LinuxWifi()
-        previous = snapshot = None
-        policy = None
-        last_report = 0
-        while True:
-            data = read_json(PROFILE)
-            if not data.get("enabled"):
-                if foreground:
-                    print("尚未启用监控。请先运行 --configure。")
-                return
-            if snapshot != data:
-                old_login = policy.next_login if policy else 0
-                snapshot = data
-                policy = Monitor(Rules.load(data), wifi, internet,
-                                 lambda d, ok: sign_in(d, ok, lambda: ephemeral or credentials()),
-                                 time.monotonic, lambda: read_json(PROFILE) == snapshot)
-                policy.next_login = old_login
-            try:
-                result = policy.tick()
-            except Unavailable as exc:
-                result = {"message": str(exc)}
-            except Exception:
-                result = {"message": "暂时无法查询无线状态，请检查环境和系统权限"}
-            if previous != result or time.monotonic() - last_report >= 12:
-                if foreground and previous != result:
-                    print(display(result), flush=True)
-                write_json(STATUS, dict(result, updated=time.time()))
-                previous, last_report = result, time.monotonic()
-            time.sleep(3)
+        stop_client = threading.Event()
+        worker = threading.Thread(target=watch_uu, args=(stop_client,), daemon=True)
+        worker.start()
+        try:
+            run_monitor(wifi, ephemeral, foreground)
+        finally:
+            stop_client.set()
+            worker.join(timeout=1)
+
+
+def run_monitor(wifi, ephemeral, foreground):
+    previous = snapshot = None
+    policy = None
+    last_report = 0
+    while True:
+        data = read_json(PROFILE)
+        if not data.get("enabled"):
+            if foreground:
+                print("尚未启用监控。请先运行 --configure。")
+            return
+        if snapshot != data:
+            old_login = policy.next_login if policy else 0
+            snapshot = data
+            policy = Monitor(Rules.load(data), wifi, internet,
+                             lambda d, ok: sign_in(d, ok, lambda: ephemeral or credentials()),
+                             time.monotonic, lambda: read_json(PROFILE) == snapshot)
+            policy.next_login = old_login
+        try:
+            result = policy.tick()
+        except Unavailable as exc:
+            result = {"message": str(exc)}
+        except Exception:
+            result = {"message": "暂时无法查询无线状态，请检查环境和系统权限"}
+        if previous != result or time.monotonic() - last_report >= 12:
+            if foreground and previous != result:
+                print(display(result), flush=True)
+            write_json(STATUS, dict(result, updated=time.time(), revision=data.get('revision')))
+            previous, last_report = result, time.monotonic()
+        time.sleep(3)
 
 
 def display(row):
@@ -130,119 +232,25 @@ def display(row):
 def status():
     if not read_json(PROFILE).get("enabled"):
         return "监控未启用"
-    row = read_json(STATUS)
-    if not row or time.time() - row.get("updated", 0) > 75:
+    row = live_status()
+    if not row:
         return "等待后台更新，请确认监控进程正在运行"
-    return display(row)
+    text = display(row)
+    if current_rules().uu:
+        text += "\nUU 远程 · " + remote_client.LABELS[remote_status()["state"]]
+    return text
 
 
 def gui():
-    import tkinter as tk
-    from tkinter import ttk, messagebox
+    try:
+        from desktop import Desktop
+        import tkinter as tk
+    except ImportError:
+        raise Unavailable("桌面需安装 Tk、Pillow 和 ImageTk，终端配置请用 --configure") from None
     root = tk.Tk()
-    root.title("WUT Link  ·  " + VERSION)
-    root.minsize(660, 540)
-    root.columnconfigure(0, weight=1)
-    root.rowconfigure(1, weight=1)
-    rules = current_rules()
-    title = tk.Frame(root, bg="#0b385f", padx=24, pady=17)
-    title.grid(sticky="ew")
-    tk.Label(title, text="WUT Link     /     武理校园网助手", bg="#0b385f", fg="white",
-             font=("TkDefaultFont", 17, "bold")).pack(anchor="w")
-    live = tk.Label(title, text="正在读取状态…", anchor="w", justify="left", wraplength=610,
-                    bg="#0b385f", fg="#bfe8ff")
-    live.pack(anchor="w", pady=(7, 0))
-    tabs = ttk.Notebook(root)
-    tabs.grid(row=1, column=0, sticky="nsew", padx=18, pady=14)
-    campus, backups, settings = [ttk.Frame(tabs, padding=18) for _ in range(3)]
-    for panel, name in zip((campus, backups, settings), ("校园网认证", "备用 Wi-Fi", "远程与启动")):
-        tabs.add(panel, text="  " + name + "  ")
-
-    def hint(parent, label):
-        ttk.Label(parent, text=label, wraplength=553, justify="left").pack(anchor="w", pady=5)
-
-    def flag(parent, text, initial):
-        var = tk.BooleanVar(root, initial)
-        ttk.Checkbutton(parent, text=text, variable=var).pack(anchor="w", pady=5)
-        return var
-
-    def field(name, value="", hidden=False):
-        row = ttk.Frame(campus)
-        row.pack(fill="x", pady=4)
-        ttk.Label(row, text=name, width=15).pack(side="left")
-        entry = ttk.Entry(row, show="●" if hidden else "")
-        entry.insert(0, value)
-        entry.pack(side="left", fill="x", expand=True)
-        return entry
-
-    hint(campus, CAMPUS + "    ·    校园内网")
-    login = flag(campus, "在武汉理工大学门户自动认证", rules.login)
-    user = field("校园网账号")
-    password = field("密码", hidden=True)
-    wait = field("等待秒数", str(rules.wait))
-    hint(campus, "首次启用自动登录时填写本人账号和密码。之后两项留空可保留钥匙串中的凭据。等待时间为 30 至 300 秒。")
-    hint(campus, "门户可能使用 HTTP，请只在可信的校园网内启用自动认证。")
-    hint(backups, "每行一个私人 Wi-Fi 名称，按从上到下的顺序尝试。请先在系统中保存对应网络。")
-    names = tk.Text(backups, height=6, width=40, wrap="none", padx=8, pady=8, undo=True)
-    names.pack(fill="both", expand=True, pady=8)
-    names.insert("1.0", "\n".join(rules.backups))
-    hint(backups, "这些网络均为外网。两个频段可以分行添加。需要保留校内地址时请留空。")
-    recover = flag(settings, "允许自动认证和切换网络（关闭后只观察）", rules.recover)
-    startup = flag(settings, "当前用户登录桌面后启动监控", STARTUP.exists())
-    hint(settings, "远程工位    /    在被访问的主机上启用。被挤下线后先尝试校园认证，遇到设备上限请释放名额。两次尝试至少间隔 5 分钟。")
-    hint(settings, "校内 SSH    /    留空备用列表。更换网络可能导致校内地址失效。恢复联网后请在远端确认服务。")
-    hint(settings, "关闭本窗口后监控仍可运行。点击“停止监控”可一直停到下次手动保存。")
-    bar = ttk.Frame(root, padding=(18, 0, 18, 17))
-    bar.grid(row=2, column=0, sticky="ew")
-
-    def refresh():
-        try:
-            live.configure(text=status())
-        except (OSError, ValueError):
-            live.configure(text="无法读取状态文件")
-        root.after(3000, refresh)
-
-    def protect(action):
-        def wrapped():
-            try:
-                action()
-            except (ValueError, Unavailable) as exc:
-                messagebox.showerror("WUT Link", str(exc), parent=root)
-            except OSError:
-                messagebox.showerror("WUT Link", "无法保存设置或启动后台进程", parent=root)
-        return wrapped
-
-    def apply():
-        items = tuple(x for x in names.get("1.0", "end-1c").splitlines() if x)
-        new = Rules(items, int(wait.get()), login.get(), recover.get())
-        if user.get() or password.get():
-            if not (user.get().strip() and password.get()):
-                raise ValueError("账号和密码需要一起填写")
-            credentials("save", [user.get().strip(), password.get()])
-            user.delete(0, "end")
-            password.delete(0, "end")
-        elif new.recover and new.login:
-            credentials()
-        autostart(startup.get())
-        save(new)
-        subprocess.Popen(command(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True)
-        live.configure(text="已保存，正在更新监控状态")
-
-    def forget():
-        if messagebox.askyesno("WUT Link", "停止监控并删除本机保存的校园网账号和密码？", parent=root):
-            save(current_rules(), False)
-            credentials("delete")
-            user.delete(0, "end")
-            password.delete(0, "end")
-            live.configure(text="已删除本机登录信息")
-
-    ttk.Button(bar, text="删除凭据", command=protect(forget)).pack(side="left")
-    ttk.Button(bar, text="保存并启动", command=protect(apply)).pack(side="right")
-    ttk.Button(bar, text="停止监控", command=protect(lambda: save(current_rules(), False))).pack(side="right", padx=10)
+    window = Desktop(root, sys.modules[__name__])
     if MAC:
         root.after(500, lambda: setattr(root, "location", location_request()))
-    refresh()
     root.mainloop()
 
 
@@ -258,7 +266,14 @@ def main():
         parser.error("--ask 与 --foreground 一起使用")
     if args.self_test:
         import tkinter
+        from PIL import ImageTk
+        from desktop import Desktop
+        from traffic import Meter
+        assert Desktop and ImageTk and Meter
         if MAC:
+            import psutil
+            from AppKit import NSRunningApplication
+            assert psutil.net_io_counters and NSRunningApplication.runningApplicationsWithBundleIdentifier_
             import CoreLocation, CoreWLAN
             from keyring.backends.macOS import Keyring
             assert CoreWLAN.CWWiFiClient and CoreLocation.CLLocationManager and Keyring
@@ -281,6 +296,7 @@ def main():
         wait = int(input("认证等待秒数 [120] ") or 120)
         recover = input("允许自动登录和切换 Wi-Fi？[y/N] ").lower() == "y"
         login = input("启用校园自动登录？[y/N] ").lower() == "y"
+        # A terminal setup must not inherit implicit fallbacks or desktop launches.
         rules = Rules(tuple(items), wait, login, recover)
         if login and input("保存到系统钥匙串？[y/N] ").lower() == "y":
             pair = [input("账号 ").strip(), getpass.getpass("密码 ")]

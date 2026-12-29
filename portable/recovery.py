@@ -1,7 +1,7 @@
 """Network policy shared by the Linux and macOS clients. No I/O at import."""
 from dataclasses import dataclass
 
-VERSION = "2.2.0"
+VERSION = "3.0.0"
 CAMPUS = "WHUT-WLAN"
 
 
@@ -11,11 +11,15 @@ class Rules:
     wait: int = 120
     login: bool = True
     recover: bool = False
+    signal: bool = False
+    others: bool = False
+    uu: bool = False
 
     def __post_init__(self):
         if type(self.wait) is not int or not 30 <= self.wait <= 300:
             raise ValueError("认证等待时间应为 30 至 300 秒")
-        if type(self.login) is not bool or type(self.recover) is not bool:
+        if any(type(option) is not bool for option in
+               (self.login, self.recover, self.signal, self.others, self.uu)):
             raise ValueError("请检查自动恢复选项")
         for name in self.backups:
             if (not isinstance(name, str) or not name.strip() or len(name.encode()) > 32
@@ -26,13 +30,30 @@ class Rules:
 
     @classmethod
     def load(cls, data):
-        if data.get("campusSsid") != CAMPUS or not isinstance(data.get("backupSsids"), list):
+        if (not isinstance(data, dict) or data.get("campusSsid") != CAMPUS or
+                not isinstance(data.get("backupSsids"), list) or
+                data.get("backupOrder", "list") not in ("list", "signal")):
             raise ValueError("校园网配置无效")
-        return cls(tuple(data["backupSsids"]), data["loginWaitSeconds"], data["autoLogin"], data["recover"])
+        return cls(tuple(data["backupSsids"]), data.get("loginWaitSeconds"), data.get("autoLogin"),
+                   data.get("recover"), data.get("backupOrder") == "signal",
+                   data.get("tryOtherSaved", False), data.get("keepUuRemote", False))
 
     def public(self):
-        return dict(campusSsid=CAMPUS, backupSsids=list(self.backups),
-                    loginWaitSeconds=self.wait, autoLogin=self.login, recover=self.recover)
+        """Local preferences, compatible with existing 2.2 profiles."""
+        return dict(self.share(True), recover=self.recover, keepUuRemote=self.uu)
+
+    def share(self, include_names=False):
+        """Only export the cross-platform v1 network rules, never local permissions."""
+        return dict(version=1, campusSsid=CAMPUS, backupSsids=list(self.backups) if include_names else [],
+                    loginWaitSeconds=self.wait, autoLogin=self.login, backupGroup="Backup",
+                    backupOrder="signal" if self.signal else "list", tryOtherSaved=self.others)
+
+    @classmethod
+    def imported(cls, data):
+        if (not isinstance(data, dict) or type(data.get("version")) is not int
+                or data["version"] != 1 or not set(data) <= set(cls().share())):
+            raise ValueError("请选择 WUT Link 导出的 v1 网络配置，不要导入本机数据目录")
+        return cls.load(dict(data, recover=False, keepUuRemote=False))
 
 
 class Monitor:
@@ -43,13 +64,15 @@ class Monitor:
         self.clock, self.active = clock, active
         self.link = None
         self.source = ""
+        self.extra_link = None
         self.next_login = self.next_switch = 0
         self.tried = set()
 
     def result(self, message, online=None):
         name = self.link[1] if self.link else ""
         scope = ("校园内网" if name == CAMPUS else "外网") if name else "未连接"
-        return dict(ssid=name, scope=scope, work=name in (CAMPUS,) + self.rules.backups,
+        return dict(ssid=name, device=self.link[0] if self.link else "", scope=scope,
+                    work=name in (CAMPUS,) + self.rules.backups,
                     online=online, message=message, observe=not self.rules.recover)
 
     def unchanged(self):
@@ -60,6 +83,8 @@ class Monitor:
         device, name = link
         now = self.clock()
         if self.link != link:
+            if self.extra_link != link:
+                self.extra_link = None
             if self.link and self.link[0] != device:
                 self.source = ""
                 self.tried.clear()
@@ -68,7 +93,7 @@ class Monitor:
             self.deadline, self.action = None, ""
             self.last = self.result("等待检测")
             self.next_probe = 0
-        if name and name not in (CAMPUS,) + self.rules.backups:
+        if name and name not in (CAMPUS,) + self.rules.backups and link != self.extra_link:
             self.tried.clear()
             self.source = ""
             return self.result("手动连接的其他 Wi-Fi，保持当前连接")
@@ -129,14 +154,22 @@ class Monitor:
         if now < self.next_switch:
             return self.result(reason + "，稍后复查", False)
         device, name = self.link
-        targets = (CAMPUS,) + self.rules.backups
-        if not name and self.source:
-            targets = tuple(x for x in targets if x != self.source) + (self.source,)
         if name:
             self.tried.add(name)
-        if name == CAMPUS and not self.rules.backups:
+        if name == CAMPUS and not self.rules.backups and not self.rules.others:
             return self.result(reason + "，保持校园网连接", False)
         saved = self.wifi.available(device)
+        scores = getattr(self.wifi, "strength", {})
+        backups = list(self.rules.backups)
+        if self.rules.signal:
+            backups.sort(key=lambda x: scores.get(x, -1000), reverse=True)
+        targets = [CAMPUS, *backups]
+        if self.rules.others:
+            targets.extend(sorted((x for x in saved if x not in targets),
+                                  key=lambda x: scores.get(x, -1000), reverse=True))
+        if not name and self.source and self.source in targets:
+            targets.remove(self.source)
+            targets.append(self.source)
         for candidate in targets:
             if candidate in self.tried or candidate not in saved:
                 continue
@@ -144,6 +177,8 @@ class Monitor:
                 return self.result("连接已变更，取消切换")
             self.tried.add(candidate)
             if self.wifi.connect(device, saved[candidate]):
+                if candidate not in (CAMPUS,) + self.rules.backups:
+                    self.extra_link = (device, candidate)
                 return self.result(f"已请求连接 {candidate}，等待复查")
         self.next_switch = self.clock() + 90
         self.tried.clear()

@@ -57,8 +57,12 @@ class LinuxWifi:
         raise Unavailable("未找到可用的 NetworkManager 无线网卡")
 
     def available(self, device):
-        nearby = set(self.nm("-f", "SSID", "device", "wifi", "list", "ifname",
-                             device, "--rescan", "auto").splitlines())
+        self.strength = {}
+        for row in self.nm("-f", "SIGNAL,SSID", "device", "wifi", "list", "ifname",
+                           device, "--rescan", "auto").splitlines():
+            signal, sep, name = row.partition(":")
+            if sep and name and signal.isdecimal():
+                self.strength[name] = max(int(signal), self.strength.get(name, 0))
         result = {}
         for row in self.nm("-f", "UUID,TYPE", "connection", "show").splitlines():
             uid, _, kind = row.partition(":")
@@ -67,7 +71,7 @@ class LinuxWifi:
                     name = self.profile(uid)
                 except Unavailable:
                     continue
-                if name in nearby:
+                if name in self.strength:
                     result.setdefault(name, uid)
         return result
 
@@ -109,7 +113,13 @@ class MacWifi:
         networks, error = interface.scanForNetworksWithName_error_(None, None)
         if error is not None:
             raise Unavailable("Wi-Fi 扫描失败，请检查定位权限")
-        return {str(n.ssid()): str(n.ssid()) for n in networks if n.ssid() in saved}
+        self.strength = {}
+        for network in networks:
+            name = network.ssid()
+            if name and name in saved:
+                key = str(name)
+                self.strength[key] = max(int(network.rssiValue()), self.strength.get(key, -1000))
+        return {key: key for key in self.strength}
 
     def connect(self, device, name):
         try:

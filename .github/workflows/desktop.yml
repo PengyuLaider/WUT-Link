@@ -6,6 +6,8 @@ on:
     paths:
       - 'portable/**'
       - 'tests/test_*.py'
+      - 'tests/preview_portable.py'
+      - 'WHUT-default.json'
       - 'tests/portal-form.js'
       - '.github/workflows/desktop.yml'
 permissions:
@@ -44,7 +46,11 @@ jobs:
           /usr/bin/python3 -B build/deb/usr/lib/wut-link/wut_link.py --version
           tar -xzf dist/*.tar.gz -C build
           python -B build/WUT-Link-*-Linux/wut_link.py --version
-          cmp portable/recovery.py build/deb/usr/lib/wut-link/recovery.py
+          for part in recovery desktop glass traffic remote_client wut_link platforms_wifi portal; do
+            cmp portable/$part.py build/deb/usr/lib/wut-link/$part.py
+            cmp portable/$part.py build/WUT-Link-*-Linux/$part.py
+          done
+          /usr/bin/python3 -BS build/deb/usr/lib/wut-link/wut_link.py --version
       - name: Package for Mac
         if: runner.os == 'macOS'
         run: |
@@ -57,5 +63,19 @@ jobs:
             dist/*.deb
             dist/*.tar.gz
             dist/*.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Exercise all five pages in an isolated virtual display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth python3-tk python3-pil python3-pil.imagetk fonts-noto-cjk
+          /usr/bin/python3 -B build/deb/usr/lib/wut-link/wut_link.py --self-test
+          WUT_LINK_XVFB=1 xvfb-run -a -s "-screen 0 1100x720x24" /usr/bin/python3 -B tests/preview_portable.py
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: WUT-Link-Previews
+          path: build/screens/*.png
           if-no-files-found: error
           retention-days: 7

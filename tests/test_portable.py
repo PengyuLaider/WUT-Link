@@ -129,7 +129,7 @@ class AdapterTests(TestCase):
     def test_linux_profile_not_title(self):
         wifi = system.LinuxWifi()
         wifi.nm = mock.Mock(side_effect=["wlan0:wifi:connected", "uid", HOME, "*:" + HOME,
-                                         HOME, "uid:802-11-wireless", HOME, ""])
+                                         "67:" + HOME, "uid:802-11-wireless", HOME, ""])
         self.assertEqual(wifi.current(), ("wlan0", HOME))
         self.assertEqual(wifi.available("wlan0"), {HOME: "uid"})
         self.assertTrue(wifi.connect("wlan0", "uid"))
@@ -150,6 +150,7 @@ class AdapterTests(TestCase):
         self.assertEqual(wifi.current(), ("en0", HOME))
         network = mock.Mock()
         network.ssid.return_value = CAMPUS
+        network.rssiValue.return_value = -63
         interface.scanForNetworksWithName_error_.return_value = ([network], None)
         with mock.patch.object(system, "run", return_value="Networks:\n\tWHUT-WLAN\n\tOther"):
             self.assertEqual(wifi.available("en0"), {CAMPUS: CAMPUS})

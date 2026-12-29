@@ -12,7 +12,8 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
 OUT.mkdir(exist_ok=True)
 name = "WUT-Link-" + VERSION + "-Linux"
-sources = ("wut_link.py", "recovery.py", "platforms_wifi.py", "portal.py", "README.md")
+sources = ("wut_link.py", "recovery.py", "platforms_wifi.py", "portal.py",
+           "desktop.py", "glass.py", "traffic.py", "remote_client.py", "README.md")
 with tarfile.open(OUT / (name + ".tar.gz"), "w:gz") as archive:
     for entry in sources:
         info = archive.gettarinfo(str(HERE / entry), name + "/" + entry)
@@ -36,8 +37,8 @@ Priority: optional
 Architecture: all
 Maintainer: PengyuLaider <292341680+PengyuLaider@users.noreply.github.com>
 Depends: python3 (>= 3.10), network-manager, curl
-Recommends: python3-tk, libsecret-tools
-Suggests: chromium
+Recommends: python3-tk, python3-pil, python3-pil.imagetk, libsecret-tools
+Suggests: chromium, fonts-noto-cjk
 Homepage: https://github.com/PengyuLaider/WUT-Link
 Description: WHUT Wi-Fi sign-in and failover monitor
  Desktop and command line application for NetworkManager-managed Wi-Fi.
@@ -47,10 +48,13 @@ Type=Application
 Name=WUT Link
 Name[zh_CN]=WUT Link 校园网助手
 Exec=/usr/bin/wut-link
-Icon=network-wireless
+Icon=wut-link
 Terminal=false
 Categories=Network;Utility;
 """, encoding="utf8")
+    icons = root / "usr/share/icons/hicolor/scalable/apps"
+    icons.mkdir(parents=True)
+    shutil.copyfile(HERE.parent / "docs/images/wut-link.svg", icons / "wut-link.svg")
     for entry in sources:
         target = root / "usr/share/doc/wut-link" if entry == "README.md" else program
         shutil.copyfile(HERE / entry, target / entry)
