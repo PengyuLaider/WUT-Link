@@ -22,7 +22,7 @@ body:
     id: version
     attributes:
       label: 操作系统与 WUT Link 版本
-      placeholder: 例如 Ubuntu 24.04，WUT Link 2.2.0
+      placeholder: 例如 Windows 11，WUT Link 3.0.0
     validations:
       required: true
   - type: dropdown
@@ -34,6 +34,8 @@ body:
         - 系统无法读取 Wi-Fi
         - Wi-Fi 已连接，校园认证失效
         - 备用网络切换
+        - UU 远程没有启动、重复启动或暂停失败
+        - 网速曲线、界面显示或设置保存
         - 可以上网，但远程工具无法重连
         - 其他
     validations:

@@ -1,0 +1,35 @@
+name: 功能建议或界面改进
+description: 描述发生问题的场景、希望看到的行为和使用平台。
+title: "[建议] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        建议先看 [功能与平台对照](https://github.com/PengyuLaider/WUT-Link#platforms)。请使用虚构的网络名和账号示例，不要上传登录地址、IP 或含个人信息的截图。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 使用平台
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux 桌面
+        - Linux 终端
+        - 文档或下载页
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: 正在尝试做什么
+      placeholder: 例如工位可以访问校园网，但是切换外网后只有部分远程工具还能重连。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 希望程序如何处理
+      description: 请说明希望保留的连接、需要提醒的情况，以及哪些操作应由使用者确认。
+    validations:
+      required: true

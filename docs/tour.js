@@ -11,7 +11,7 @@ for (const screen of screens) {
     screen.setAttribute("aria-current", "true");
     const title = screen.querySelector("strong").textContent;
     const detail = screen.querySelector("span").textContent;
-    const dark = /\/(external|backup)\.png$/.test(screen.href);
+    const dark = /\/(external|backup|uu-remote-dark)\.png$/.test(screen.href);
     preview.src = screen.href;
     preview.alt = title + "。" + detail;
     full.href = screen.href;

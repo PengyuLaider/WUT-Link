@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 param([Parameter(Mandatory)][string]$InstallDir)
 $ErrorActionPreference='Stop'
 $tempRoot=[IO.Path]::GetTempPath().TrimEnd('\')
@@ -48,15 +48,25 @@ try {
         if($decoded.UserName -cne 'synthetic-account' -or [Net.NetworkCredential]::new('',$decoded.Password).Password -cne 'synthetic-password'){throw 'Saved credential did not decrypt.'}
     } finally {$decoded.Dispose()}
     if($view.FindName('Password').Password.Length -ne 0){throw 'Password field was not cleared.'}
+    if($view.FindName('PowerLabel').Text -ne '停止监控'){throw 'Power action did not switch immediately after saving.'}
     Invoke-FormButton $view 'StopMonitor'
     $workerType=$a.GetType('WutLink.Worker')
     if($workerType::Running){throw 'Stop button did not stop the isolated observer.'}
+    if($view.FindName('PowerLabel').Text -ne '启动监控'){throw 'Power button did not return to the start action.'}
+    Invoke-FormButton $view 'StopMonitor'
+    if(-not $workerType::Running){throw 'Power button did not restart the isolated observer.'}
+    Invoke-FormButton $view 'StopMonitor'
+    if($workerType::Running){throw 'Power button did not stop the restarted observer.'}
     foreach($mode in 'dark','light'){
         $selector=[Activator]::CreateInstance($a.GetType('WutLink.Shell'),[object[]]@($true))
-        $selector.SetTheme($mode,$true); $selector.View.Close()
+        $level=if($mode -eq 'dark'){24}else{76}
+        $selector.SetTheme($mode,$true)
+        $selector.View.FindName('Clarity').Value=$level
+        $selector.View.Close()
         $again=[Activator]::CreateInstance($a.GetType('WutLink.Shell'),[object[]]@($true))
         $control=if($mode -eq 'dark'){'Dark'}else{'Light'}
         if(-not $again.View.FindName($control).IsChecked){throw 'Theme was not restored after reopen.'}
+        if($again.View.FindName('Clarity').Value -ne $level){throw 'Glass level was not restored after reopen.'}
         $again.View.Close()
     }
     'PASS normal GUI save, encrypted dummy credentials, backup edit, background startup, password clearing, stop and theme persistence'

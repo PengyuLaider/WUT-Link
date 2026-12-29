@@ -305,6 +305,7 @@ catch [IO.IOException] {
 }
 
 $wlan = $null
+$uuMonitor = $null
 try {
     if (-not (Test-Path -LiteralPath $curl -PathType Leaf)) {
         throw "Windows curl.exe is needed for internet checks. Expected $curl."
@@ -328,6 +329,15 @@ try {
 
     if ($InstanceKey) {
         if (-not (Test-WifiSession)) { return }
+        # Optional and local to this Windows user. The independent timer also
+        # runs during Wi-Fi recovery, long portal waits and observation mode.
+        if ($userConfig.PSObject.Properties['keepUuRemote'] -and
+            $userConfig.keepUuRemote -is [bool] -and $userConfig.keepUuRemote) {
+            $launcher = ''
+            if ($userConfig.PSObject.Properties['uuLauncher']) { $launcher = [string]$userConfig.uuLauncher }
+            try { $uuMonitor = [WorkWifi.UuMonitor]::new($dataDirectory, $InstanceKey, $launcher) }
+            catch { Write-WifiLog 'UU Remote monitoring is unavailable. Wi-Fi monitoring continues.' }
+        }
         [IO.File]::WriteAllText((Join-Path $dataDirectory 'ready.id'), $InstanceKey)
     }
 
@@ -490,6 +500,7 @@ catch {
     throw
 }
 finally {
+    if ($null -ne $uuMonitor) { $uuMonitor.Dispose() }
     if ($null -ne $wlan) { $wlan.Dispose() }
     $instanceLock.Dispose()
 }

@@ -19,12 +19,15 @@ namespace WutLink
         public WifiProfile Profile = new WifiProfile();
         public string Credential = "";
         public bool AtLogon = true, Recover = true;
+        public bool KeepUuRemote;
+        public string UuLauncher = "";
 
         public string Serialize()
         {
             var json = new JavaScriptSerializer();
             return json.Serialize(new { version = 1, profile = json.DeserializeObject(Profile.ToJson()),
-                credential = Credential, atLogon = AtLogon, recover = Recover });
+                credential = Credential, atLogon = AtLogon, recover = Recover,
+                keepUuRemote = KeepUuRemote, uuLauncher = UuLauncher });
         }
         public static Connection Load()
         {
@@ -42,6 +45,8 @@ namespace WutLink
             value.Profile = WifiProfile.FromJson(json.Serialize(doc["profile"]));
             value.Credential = (string)doc["credential"] ?? "";
             value.Recover = (bool)doc["recover"]; value.AtLogon = (bool)doc["atLogon"];
+            value.KeepUuRemote = doc.ContainsKey("keepUuRemote") && Object.Equals(doc["keepUuRemote"], true);
+            value.UuLauncher = Worker.Field(doc,"uuLauncher");
             return value;
         }
         public string Account()
@@ -173,12 +178,23 @@ namespace WutLink
         }
         public static Dictionary<string,object> Status()
         {
-            string path = Path.Combine(Data, "status.json");
+            return ReadStatus("status.json",120);
+        }
+        public static Dictionary<string,object> UuStatus() { return ReadStatus("uu-status.json",40); }
+        public static void PauseUu(bool pause)
+        {
+            string path=Path.Combine(Data,"uu-pause.txt");
+            if (pause) AtomicWrite(path, DateTimeOffset.Now.AddHours(1).ToString("o"));
+            else File.Delete(path);
+        }
+        private static Dictionary<string,object> ReadStatus(string name, int maxAge)
+        {
+            string path = Path.Combine(Data, name);
             if (!Running || !File.Exists(path) || !File.Exists(TokenPath)) return null;
             var status = new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(path));
             DateTimeOffset at;
             if (Field(status, "instanceKey") != File.ReadAllText(TokenPath) ||
-                !DateTimeOffset.TryParse(Field(status, "updatedAt"), out at) || DateTimeOffset.Now - at > TimeSpan.FromMinutes(2)) return null;
+                !DateTimeOffset.TryParse(Field(status, "updatedAt"), out at) || DateTimeOffset.Now - at > TimeSpan.FromSeconds(maxAge)) return null;
             return status;
         }
         public static string Field(Dictionary<string,object> value, string key)
@@ -191,7 +207,7 @@ namespace WutLink
             using (ControlLock())
             {
                 StopInside();
-                foreach (var file in new[]{"connection.json","ready.id","run.id","status.json","wifi.log","wifi.log.1","startup-error.txt","watch.lock"})
+                foreach (var file in new[]{"connection.json","ready.id","run.id","status.json","wifi.log","wifi.log.1","startup-error.txt","watch.lock","uu-status.json","uu-pause.txt"})
                     File.Delete(Path.Combine(Data, file));
             }
         }

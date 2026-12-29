@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-param([Parameter(Mandatory)][string]$AuditDir,[string]$Version='2.2.0')
+param([Parameter(Mandatory)][string]$AuditDir,[string]$Version='3.0.0')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $bundle=Join-Path $root "WUT-Link-$Version-Setup.zip"
@@ -21,6 +21,24 @@ $a=[Reflection.Assembly]::LoadFrom($setup)
 $flags=[Reflection.BindingFlags]'NonPublic,Static'
 $setupView=$a.GetType('WutLink.Setup').GetMethod('CreateView',$flags).Invoke($null,$null)
 if(-not $setupView.FindName('User').IsChecked -or $setupView.FindName('Machine').IsChecked){throw 'Scope selection default is incorrect.'}
+$frame=[Windows.Controls.Border]::new()
+$frame.Resources.MergedDictionaries.Add($setupView.Resources)
+$frame.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty,'Ink')
+$frame.SetValue([Windows.Documents.TextElement]::FontFamilyProperty,$setupView.FontFamily)
+$frame.SetValue([Windows.Documents.TextElement]::FontSizeProperty,$setupView.FontSize)
+$inner=$setupView.Content
+$setupView.Content=$null
+$frame.Child=$inner
+$size=[Windows.Size]::new(528,402)
+$frame.Measure($size);$frame.Arrange([Windows.Rect]::new($size));$frame.UpdateLayout()
+$preview=[Windows.Media.Imaging.RenderTargetBitmap]::new(528,402,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+$preview.Render($frame)
+$encoder=[Windows.Media.Imaging.PngBitmapEncoder]::new()
+$encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($preview))
+$stream=[IO.File]::Create((Join-Path $AuditDir 'setup.png'))
+try{$encoder.Save($stream)}finally{$stream.Dispose()}
+$frame.Child=$null
+$setupView.Content=$inner
 $setupView.FindName('Machine').IsChecked=$true
 if($setupView.FindName('User').IsChecked){throw 'Scope controls not exclusive.'}
 $setupView.Close()

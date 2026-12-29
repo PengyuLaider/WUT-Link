@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72" role="img" aria-label="WUT Link">
+  <defs>
+    <linearGradient id="color" x2=".95" y2="1"><stop stop-color="#22c4ff"/><stop offset=".55" stop-color="#2064ed"/><stop offset="1" stop-color="#7347ef"/></linearGradient>
+    <linearGradient id="mast" x2=".7" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#85e1ff"/></linearGradient>
+  </defs>
+  <rect width="70" height="70" x="1" y="1" rx="21" fill="url(#color)"/>
+  <rect width="68" height="68" x="2" y="2" rx="20" fill="none" stroke="white" stroke-opacity=".35" stroke-width="1.4"/>
+  <path d="M10 48Q25 34 34 13L30 44Z" fill="url(#mast)"/>
+  <path d="M35 43Q39 28 37 9 Q51 23 50 39Z" fill="white"/>
+  <path d="M52 39L56 23 62 37Z" fill="#ffcb7d"/>
+  <path d="M10 51L62 40 Q53 52 38 54L19 57Z" fill="#fff"/>
+  <path d="M16 60Q27 63 40 59 T56 56" fill="none" stroke="#9bf1ff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

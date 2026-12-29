@@ -19,16 +19,16 @@ using WorkWifi;
 
 namespace WutLink
 {
-    internal sealed class Shell
+    internal sealed partial class Shell
     {
         public readonly Window View;
         private readonly bool live;
         private readonly DispatcherTimer timer=new DispatcherTimer { Interval=TimeSpan.FromSeconds(4) };
-        private readonly string[] sections={"Overview","Campus","Backup","Settings"};
+        private readonly string[] sections={"Overview","Campus","Backup","Settings","Remote"};
         private Connection saved=new Connection();
         private string group="Backup", theme="system";
         private bool busy, polling, painting, closed;
-        private int current;
+        private int current, operationId;
 
         public Shell(bool live)
         {
@@ -54,7 +54,7 @@ namespace WutLink
             foreach(var pair in new[]{new[]{"Light","light"},new[]{"Dark","dark"},new[]{"SystemTheme","system"}}) {
                 string mode=pair[1]; R(pair[0]).Checked+=(s,e)=>{ if(!painting) SetTheme(mode,true); };
             }
-            B("ThemeQuick").Click+=(s,e)=>{ Navigate(3); R(theme=="dark"?"Dark":theme=="light"?"Light":"SystemTheme").Focus(); };
+            B("ThemeQuick").Click+=(s,e)=>SetTheme((bool)View.Resources["IsNight"]?"light":"dark",true);
             B("GoCampus").Click+=(s,e)=>Navigate(1);
             B("AddNet").Click+=(s,e)=>AddNetwork(E("NewNet").Text);
             E("NewNet").KeyDown+=(s,e)=>{ if(e.Key==Key.Enter) { e.Handled=true; AddNetwork(E("NewNet").Text); } };
@@ -64,7 +64,7 @@ namespace WutLink
             C("SignalFirst").Checked+=(s,e)=>SelectionChanged(); C("SignalFirst").Unchecked+=(s,e)=>SelectionChanged();
             B("PickVisible").Click+=async (s,e)=>await VisibleNetworks();
             C("AutoLogin").Checked+=(s,e)=>EnableAccount(); C("AutoLogin").Unchecked+=(s,e)=>EnableAccount();
-            B("Apply").Click+=async (s,e)=>await Save(); B("StopMonitor").Click+=async (s,e)=>await Stop();
+            B("Apply").Click+=async (s,e)=>await Save(); B("StopMonitor").Click+=async (s,e)=>{ if(monitorOn) await Stop(); else await Save(); };
             B("Import").Click+=(s,e)=>Import(); B("Export").Click+=(s,e)=>Export();
             B("Manage").Click+=(s,e)=>{ try {
                 Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"msiexec.exe"),"/i "+Program.ProductCode) { UseShellExecute=false });
@@ -72,13 +72,14 @@ namespace WutLink
             B("Forget").Click+=async(s,e)=>await Forget();
             Populate(saved.Profile);
             C("AtLogon").IsChecked=saved.AtLogon; C("Recovery").IsChecked=saved.Recover;
+            SetupRemotePage(); SetupDashboard();
             try { E("Account").Text=saved.Account(); } catch(Exception ex){initialMessage=ex.GetBaseException().Message;}
             AccountHint();
             ShowStatus(null,false,null); Note(initialMessage); Navigate(firstUse ? 1 : 0);
-            View.SourceInitialized+=(s,e)=>Appearance.Paint(View,theme);
+            View.SourceInitialized+=(s,e)=>PaintWindow();
             if(live) {
-                View.Loaded+=async(s,e)=>{ await Refresh(); timer.Start(); };
-                timer.Tick+=async(s,e)=>{ if(current==0) await Refresh(); };
+                View.Loaded+=async(s,e)=>{ await Refresh(); if(!closed){timer.Start();await Sample();} };
+                timer.Tick+=async(s,e)=>{ if(current==0) await Refresh(); else if(current==4) await RefreshRemote(); };
                 SystemEvents.UserPreferenceChanged+=PreferenceChanged;
             }
             View.Closing+=(s,e)=>{ if(busy) { e.Cancel=true; Note("正在应用设置，请稍候。"); } };
@@ -89,19 +90,18 @@ namespace WutLink
         private TextBox E(string n){return Get<TextBox>(n);} private CheckBox C(string n){return Get<CheckBox>(n);}
         private TextBlock T(string n){return Get<TextBlock>(n);} private ListBox List { get { return Get<ListBox>("Networks"); } }
         private void Note(string message){T("Notice").Text=message; T("Notice").ToolTip=message;}
-        private void Busy(bool value){busy=value; Get<Grid>("Surface").IsEnabled=!value; View.Cursor=value?Cursors.Wait:null;}
+        private void Busy(bool value){if(value) operationId++;busy=value; Get<Grid>("Surface").IsEnabled=!value; View.Cursor=value?Cursors.Wait:null;}
         private void EnableAccount(){E("Account").IsEnabled=Get<PasswordBox>("Password").IsEnabled=C("AutoLogin").IsChecked==true;}
         private void PreferenceChanged(object sender,UserPreferenceChangedEventArgs e)
-        { if(!closed && theme=="system") View.Dispatcher.BeginInvoke(new Action(()=>Appearance.Paint(View,theme))); }
+        { if(!closed && theme=="system") View.Dispatcher.BeginInvoke(new Action(()=>PaintWindow())); }
 
         public void SetTheme(string mode,bool persist)
         {
             if(mode!="light" && mode!="dark") mode="system";
             painting=true;
             try {
-                theme=mode; Appearance.Paint(View,mode);
+                theme=mode; PaintWindow();
                 R(mode=="dark"?"Dark":mode=="light"?"Light":"SystemTheme").IsChecked=true;
-                B("ThemeQuick").Content="外观 · "+(mode=="dark"?"深色":mode=="light"?"浅色":"系统");
                 if(persist && live) Worker.AtomicWrite(Path.Combine(Worker.Data,"theme.txt"),mode);
             } catch(IOException ex){Note(ex.Message);} finally { painting=false; }
         }
@@ -109,9 +109,11 @@ namespace WutLink
         {
             current=index;
             for(int i=0;i<sections.Length;i++) Get<StackPanel>(sections[i]).Visibility=i==index?Visibility.Visible:Visibility.Collapsed;
-            var selected=R("Nav"+sections[index]); if(selected.IsChecked!=true) selected.IsChecked=true;
-            T("PageTitle").Text=new[]{"连接概览","校园网认证","备用 Wi-Fi","设置"}[index];
-            T("PageSub").Text=new[]{saved.Recover?"监控设置 · 自动恢复":"监控设置 · 只观察","只在配置的校园 Wi-Fi 上登录武理认证门户。","按优先级寻找可联网的备用连接。","管理外观、启动方式和可分享的网络配置。"}[index];
+            var selected=R("Nav"+sections[index]); if(selected.IsChecked!=true) { selected.IsChecked=true; return; }
+            T("PageTitle").Text=new[]{"连接概览","校园网认证","备用 Wi-Fi","设置","UU 远程"}[index];
+            T("PageSub").Text=new[]{"当前无线连接与实时流量","只在配置的校园 Wi-Fi 上登录武理认证门户。","按优先级寻找可联网的备用连接。","管理外观、启动方式和可分享的网络配置。","在这台工位电脑上保持 UU 客户端运行。"}[index];
+            Get<ScrollViewer>("PageScroll").ScrollToTop(); Transition(index);
+            if (index==4 && live) BeginRemoteRefresh();
         }
         private void AccountHint()
         {
@@ -202,37 +204,51 @@ namespace WutLink
                     E("NewNet").Focus();
                     return;
                 }
-                var next=new Connection{Profile=Draft(), Recover=C("Recovery").IsChecked==true, AtLogon=C("AtLogon").IsChecked==true, Credential=saved.Credential};
+                var next=new Connection{Profile=Draft(), Recover=C("Recovery").IsChecked==true, AtLogon=C("AtLogon").IsChecked==true, Credential=saved.Credential,
+                    KeepUuRemote=C("KeepUuRemote").IsChecked==true, UuLauncher=remoteOverride};
                 var password=Get<PasswordBox>("Password");
                 if(next.Profile.AutoLogin) {
                     try { using(var secure=password.SecurePassword) next.SetAccount(E("Account").Text.Trim(),secure); }
                     catch { Navigate(1); if(String.IsNullOrWhiteSpace(E("Account").Text)) E("Account").Focus(); else password.Focus(); throw; }
                 }
                 Busy(true);
+                if (next.KeepUuRemote && !(await Task.Run(()=>UuClient.Verify(
+                     String.IsNullOrEmpty(next.UuLauncher) ? UuClient.FindLauncher() : next.UuLauncher)))) {
+                    Navigate(4);
+                    Note("未找到可信的 UU 远程。请指定网易签名的 GameViewer.exe，或取消自动启动。");
+                    return;
+                }
                 bool takeover=next.Recover && await Task.Run(()=>LegacyMonitor.Enabled());
                 if(takeover && MessageBox.Show(View,"启用自动恢复将停止并禁用当前账户的旧版 Wi-Fi 监控任务，以免两个程序同时切换网络。继续接管？","接管旧版监控",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes) { Note("可在设置中选择只观察模式。"); return; }
                 Note("正在应用设置并等待后台就绪…");
                 await Task.Run(()=>Worker.Apply(next,takeover));
-                saved=next; password.Clear(); AccountHint(); Navigate(0); Note("配置已保存，关闭窗口后监控会继续运行。");
+                saved=next; password.Clear(); AccountHint();
+                ShowStatus(null,true,visibleSsid);
+                Navigate(current==4 ? 4 : 0); Note("配置已保存，关闭窗口后监控会继续运行。");
             } catch(Exception ex){Note(ex.GetBaseException().Message);} finally{Busy(false);}
             if(current==0) await Refresh();
+            if(current==4 && live) await RefreshRemote();
         }
         private async Task Stop()
         {
-            try{Busy(true);Note("正在停止本次监控…");await Task.Run(()=>Worker.Stop());Note("本次监控已停止。下次登录按设置启动。");}
+            try{
+                Busy(true);Note("正在停止本次监控…");await Task.Run(()=>Worker.Stop());
+                ShowStatus(null,false,visibleSsid);Note("本次监控已停止。下次登录按设置启动。");
+            }
             catch(Exception ex){Note(ex.GetBaseException().Message);}finally{Busy(false);} await Refresh();
         }
         private async Task Forget()
         {
-            if(MessageBox.Show(View,"清除当前账户的校园网凭据、网络规则及运行记录，并停止后台监控？","清除本机配置",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
+            if(MessageBox.Show(View,"清除当前账户的校园网凭据、网络规则、UU 启动设置及运行记录，并停止后台监控？","清除本机配置",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
             try {
                 Busy(true); await Task.Run(()=>Worker.Forget()); saved=new Connection(); Populate(saved.Profile); E("Account").Clear(); Get<PasswordBox>("Password").Clear();
-                C("AtLogon").IsChecked=true; C("Recovery").IsChecked=true; AccountHint(); Note("已清除本机配置和凭据。");
+                C("AtLogon").IsChecked=true; C("Recovery").IsChecked=true; ResetRemotePage(); AccountHint(); ShowStatus(null,false,visibleSsid); Note("已清除本机配置和凭据。");
             } catch(Exception ex){Note(ex.GetBaseException().Message);} finally{Busy(false);}
         }
         private async Task Refresh()
         {
             if(busy || polling || closed) return; polling=true;
+            int request=operationId;
             try {
                 var snapshot=await Task.Run(()=> {
                     bool running=Worker.Running; var status=running?Worker.Status():null;
@@ -240,8 +256,13 @@ namespace WutLink
                     if(!running) { using(var wlan=new WlanClient()) ssid=wlan.GetAdapters().Where(a=>a.State==WlanClient.InterfaceState.Connected).Select(a=>a.Ssid).FirstOrDefault(); }
                     return Tuple.Create(status,running,ssid);
                 });
-                if(!closed && !busy) ShowStatus(snapshot.Item1,snapshot.Item2,snapshot.Item3);
-            } catch(Exception ex){if(!closed) { ShowStatus(null,false,null); T("StatusDetail").Text="暂时无法读取无线网卡。"+ex.GetBaseException().Message; }}
+                if(!closed && !busy && request==operationId) ShowStatus(snapshot.Item1,snapshot.Item2,snapshot.Item3);
+            } catch(Exception ex){if(!closed && !busy && request==operationId) {
+                bool active=monitorOn;
+                try { active=Worker.Running; } catch (Exception) {}
+                ShowStatus(null,active,null);
+                T("StatusDetail").Text="暂时无法读取连接状态。"+ex.GetBaseException().Message;
+            }}
             finally{polling=false;}
         }
         public void ShowStatus(Dictionary<string,object> data,bool running,string currentSsid)
@@ -250,7 +271,7 @@ namespace WutLink
             if(ssid=="") ssid=currentSsid??"";
             string title=running?"正在检测":"监控未启动", explanation=running?"等待后台更新网络状态。":"配置校园网后，点击“保存并启动”。";
             switch(code) {
-                case "Online": title="已联网"; explanation="当前 Wi-Fi 可以上网。远程桌面或 SSH 是否可用，请在远程客户端确认。"; break;
+                case "Online": title="已联网"; explanation="网络连接正常。远程会话请在客户端内确认。"; break;
                 case "CheckingInternet": title="正在检测连接"; explanation="正在通过当前 Wi-Fi 检测能否上网。"; break;
                 case "WaitingForCampusLogin":
                     title="等待校园网认证";
@@ -272,7 +293,8 @@ namespace WutLink
             T("InternetAccess").Text=WifiProfile.InternetLabel(ssid,data);
             T("WorkStatus").Text=saved.Profile.WorkLabel(ssid,data);
             DateTimeOffset at; T("LastCheck").Text=DateTimeOffset.TryParse(Worker.Field(data,"updatedAt"),out at)?at.ToLocalTime().ToString("HH:mm:ss"):"—";
-            T("StatusDetail").Text=explanation; B("StopMonitor").IsEnabled=running;
+            T("StatusDetail").Text=explanation; T("StatusDetail").ToolTip=explanation;
+            ShowHome(running,ssid,code,Worker.Field(data,"failoverEnabled"));
         }
     }
 }

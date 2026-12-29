@@ -34,7 +34,7 @@ def make_icon(path):
     for y in range(size):
         for x in range(size):
             t = (x + 1.3 * y) / (size * 2.3)
-            img.putpixel((x, y), (int(23 + 25*t), int(71 + 77*t), int(130 + 38*t), 255))
+            img.putpixel((x, y), (int(27 + 67*t*t), int(151 - 82*t), int(255 - 22*t), 255))
     img.putalpha(mask)
     pen = ImageDraw.Draw(img)
     pen.polygon([(40, 179), (60, 163), (82, 139), (105, 103), (128, 57), (124, 100), (117, 143), (103, 166)], fill="#f4fcff")
@@ -52,13 +52,15 @@ def compile_app(stage):
     ico = stage / "WutLink.ico"
     make_icon(ico)
     wlan = stage / FILES["WlanDll"]
-    subprocess.run(common + ["/target:library", "/reference:System.Security.dll", "/out:"+str(wlan), str(ROOT/"WlanClient.cs"), str(HERE/"UserSecret.cs")], check=True)
+    subprocess.run(common + ["/target:library", "/reference:System.Security.dll",
+        "/reference:System.Web.Extensions.dll", "/out:"+str(wlan), str(ROOT/"WlanClient.cs"),
+        str(HERE/"UserSecret.cs"), str(HERE/"UuRemote.cs")], check=True)
     refs = [wlan, framework/"System.Xaml.dll", framework/"System.Web.Extensions.dll",
             framework/"Microsoft.CSharp.dll"] + [framework/"WPF"/(name+".dll") for name in ("PresentationCore","PresentationFramework","WindowsBase")]
     subprocess.run(common + ["/target:winexe", "/out:"+str(stage/FILES["MainExe"]), "/win32icon:"+str(ico),
         "/win32manifest:"+str(ROOT/"CampusWifi.manifest"), "/resource:"+str(HERE/"MainWindow.xaml")+",MainWindow.xaml",
         "/resource:"+str(ico)+",WutLink.ico"] + ["/reference:"+str(x) for x in refs] +
-        [str(ROOT/"WifiProfile.cs")] + [str(HERE/n) for n in ("Program.cs","Shell.cs","Connection.cs","Appearance.cs","GlassSurface.cs")], check=True)
+        [str(ROOT/"WifiProfile.cs")] + [str(HERE/n) for n in ("Program.cs","Shell.cs","Dashboard.cs","RemotePage.cs","Connection.cs","Appearance.cs","GlassSurface.cs")], check=True)
 
 
 def compile_setup(stage,msi):

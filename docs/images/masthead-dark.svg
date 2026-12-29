@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 408" width="1440" height="408" role="img" aria-labelledby="title desc">
+ <title id="title">WUT Link · 武理校园网助手</title>
+ <desc id="desc">A glass sailboat with a wireless beacon rides a blue wave.</desc>
+ <defs>
+ <linearGradient id="sky" x2="1" y2=".35"><stop offset="0.00" stop-color="#0a1531"/><stop offset="0.33" stop-color="#12285a"/><stop offset="0.67" stop-color="#224fbd"/><stop offset="1.00" stop-color="#5439b3"/></linearGradient>
+<linearGradient id="pearl" x2="1" y2="1"><stop offset="0.00" stop-color="#c2eeff"/><stop offset="0.50" stop-color="#6fccff"/><stop offset="1.00" stop-color="#4390ff"/></linearGradient>
+<linearGradient id="deep" x2="1" y2="1"><stop offset="0.00" stop-color="#387fff"/><stop offset="0.50" stop-color="#174bd9"/><stop offset="1.00" stop-color="#4d33cf"/></linearGradient>
+<linearGradient id="hull" x2="1" y2="1"><stop offset="0.00" stop-color="#f6fdff"/><stop offset="0.50" stop-color="#ffffff"/><stop offset="1.00" stop-color="#78c9fe"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop offset="0.00" stop-color="#b9f4ff"/><stop offset="0.50" stop-color="#6592ff"/><stop offset="1.00" stop-color="#6665fc"/></linearGradient>
+<linearGradient id="gold" x2="1" y2="1"><stop offset="0.00" stop-color="#fffdda"/><stop offset="0.50" stop-color="#ffb75d"/><stop offset="1.00" stop-color="#ff8561"/></linearGradient>
+<linearGradient id="wave" x2="1" y2="1"><stop offset="0.00" stop-color="#177cd5"/><stop offset="0.50" stop-color="#2959dd"/><stop offset="1.00" stop-color="#8b53ed"/></linearGradient>
+<linearGradient id="wave2" x2="1" y2="1"><stop offset="0.00" stop-color="#112f72"/><stop offset="0.50" stop-color="#113289"/><stop offset="1.00" stop-color="#5438c9"/></linearGradient>
+<linearGradient id="ink" x2="1" y2="1"><stop offset="0.00" stop-color="#78edff"/><stop offset="0.50" stop-color="#7dbafe"/><stop offset="1.00" stop-color="#b9a0ff"/></linearGradient>
+ <radialGradient id="mist"><stop stop-color="#c2ffff" stop-opacity=".8"/><stop offset="1" stop-color="#9dffff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="halo"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <clipPath id="trim"><rect width="1440" height="408" rx="38"/></clipPath>
+ </defs>
+ <g clip-path="url(#trim)">
+ <rect width="1440" height="408" fill="url(#sky)"/>
+ <ellipse fill="url(#mist)" cx="740" cy="-20" rx="500" ry="420" opacity="0.29"/>
+ <ellipse fill="url(#halo)" cx="96" cy="85" rx="750" ry="370" opacity="0.07"/>
+ <circle cx="1147" cy="210" r="345" stroke="#fff" fill="none" stroke-opacity=".25" stroke-width="2"/>
+ <circle cx="1147" cy="210" r="287" stroke="#fff" fill="none" stroke-opacity=".38" stroke-dasharray="3 12" stroke-width="3"/>
+ <circle cx="1147" cy="210" r="228" stroke="#fff" fill="url(#glass)" fill-opacity=".18" stroke-opacity=".52" stroke-width="2"/>
+ <path d="M0 317 Q355 443 769 310 T1440 230 V410 H0Z" fill="url(#glass)" opacity=".43"/>
+ <path d="M0 337 C456 516 638 251 907 312 S1258 192 1440 186 V410 H0Z" fill="url(#wave)" opacity=".64"/>
+ <path d="M-30 324 C433 500 658 222 921 303 S1290 166 1460 178" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
+ <path d="M735 360 Q840 251 1036 313 T1460 205 V411 H674Z" fill="url(#pearl)" opacity=".51"/>
+ <path d="M919 288 Q1076 284 1280 259 Q1230 300 1190 318 Q1090 350 996 330 Z" fill="url(#deep)" stroke="#aadfff" stroke-width="2"/>
+ <path d="M919 288 Q1087 271 1280 259 L1251 279 Q1084 307 946 303 Z" fill="url(#hull)" stroke="#fff" stroke-width="2"/>
+ <path d="M1139 93 Q1086 205 950 274 L1106 255 Q1135 188 1139 93Z" fill="url(#deep)" stroke="#accfff" stroke-width="2"/>
+ <path d="M1139 93 Q1086 205 950 274 Q1104 219 1139 93Z" fill="url(#pearl)" opacity=".68"/>
+ <path d="M1153 100 Q1179 181 1121 253 L1252 239 Q1228 157 1153 100Z" fill="url(#hull)" stroke="#fff" stroke-width="3"/>
+ <path d="M1153 100 Q1203 177 1190 246 L1121 253 Q1173 178 1153 100Z" fill="#fff" opacity=".63"/>
+ <path d="M1217 140 Q1256 213 1258 238 L1304 230 Q1279 176 1217 140Z" fill="url(#gold)" stroke="#ffefcf" stroke-width="2"/>
+ <g fill="none" stroke="#cbfcff" stroke-linecap="round" stroke-width="9">
+ <path d="M1087 51 Q1146 3 1205 51 M1107 72 Q1146 39 1185 72 M1129 89 Q1146 75 1163 89"/>
+ </g>
+ <path d="M290 445 C623 448 812 287 1022 327 S1281 364 1460 240 V415 L0 435Z" fill="url(#wave2)"/>
+ <path d="M489 417 C765 378 793 284 1024 326 S1298 344 1452 250" fill="none" stroke="#e4ffff" stroke-width="4" opacity=".91"/>
+ <path d="M598 417 C812 352 796 307 1017 342 S1327 342 1449 263" fill="none" stroke="#95ecff" stroke-width="2" opacity=".73"/>
+ <path d="M692 428 Q808 332 1016 358 T1449 291 V416 H689Z" fill="url(#wave)" opacity=".72"/>
+ <g fill="#fff"><circle cx="907" cy="53" r="7"/><circle cx="1338" cy="95" r="6"/><circle cx="874" cy="239" r="3.5"/><path d="M971 126 q1 15 15 16 q-14 1 -15 16 q-1 -15 -15 -16 q14 -1 15 -16 M1352 150 q1 11 11 12 q-10 1 -11 12 q-1 -11 -11 -12 q10 -1 11 -12"/></g>
+ <g font-family="Segoe UI,Arial,sans-serif">
+ <g transform="translate(82 67)"><rect width="282" height="54" rx="27" fill="#486dad" opacity=".65" stroke="#fff" stroke-opacity=".58"/><circle cx="31" cy="27" r="8" fill="#57ebbf"/>
+ <text x="54" y="36" fill="#c9f4ff" font-size="26" font-weight="600" letter-spacing="3" font-family="Microsoft YaHei UI,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif">武理校园网助手</text></g>
+ <text x="75" y="238" font-weight="750" font-size="123" letter-spacing="-5" fill="#f7fbff">WUT <tspan fill="url(#ink)">Link</tspan></text>
+ <text x="86" y="298" font-size="33" fill="#daeaff" font-weight="500" font-family="Microsoft YaHei UI,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif">自动认证　·　备用 Wi-Fi　·　远程工位恢复</text>
+ </g>
+ </g>
+</svg>
